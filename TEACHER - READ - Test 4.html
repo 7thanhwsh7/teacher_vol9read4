@@ -1,0 +1,3040 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G.EDU — Teacher Reading Correction Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════ */
+:root {
+  --cream:        #fdfcfb;
+  --cream-deep:   #f5f2ed;
+  --cream-border: #e8e2d9;
+  --ink:          #1a1714;
+  --ink-soft:     #4a4540;
+  --ink-muted:    #8a8178;
+  --gold:         #D4AF37;
+  --gold-light:   #F0D060;
+  --gold-pale:    #fdf6dc;
+  --gold-border:  #e8c84a;
+  --navy:         #1b2a4a;
+  --navy-mid:     #253a63;
+  --highlight:    #fff176;
+  --highlight-bg: #fffde7;
+  --success:      #2e7d32;
+  --success-bg:   #f1f8e9;
+  --evidence-bg:  #e8f4fd;
+  --evidence-border: #90caf9;
+  --shadow-sm:    0 1px 3px rgba(26,23,20,0.08);
+  --shadow-md:    0 4px 16px rgba(26,23,20,0.10);
+  --shadow-lg:    0 8px 32px rgba(26,23,20,0.13);
+  --radius-sm:    6px;
+  --radius-md:    12px;
+  --radius-lg:    18px;
+  --sidebar-w:    72px;
+  --font-body:    'Be Vietnam Pro', sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  font-family: var(--font-body);
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow: hidden;
+}
+
+/* ═══════════════════════════════════════════
+   LAYOUT SHELL
+═══════════════════════════════════════════ */
+#app {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+}
+
+/* ── SIDEBAR ── */
+#sidebar {
+  width: 240px;
+  min-width: 240px;
+  background: var(--navy);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  box-shadow: 2px 0 12px rgba(0,0,0,0.18);
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+.sidebar-logo {
+  padding: 22px 20px 16px;
+  border-bottom: 1px solid rgba(212,175,55,0.25);
+  flex-shrink: 0;
+}
+
+.logo-mark {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+
+.logo-sub {
+  font-size: 9px;
+  font-weight: 600;
+  color: rgba(212,175,55,0.6);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.logo-test-name {
+  margin-top: 10px;
+  padding: 6px 10px;
+  background: rgba(212,175,55,0.12);
+  border: 1px solid rgba(212,175,55,0.35);
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  font-style: italic;
+  color: var(--gold-light);
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+.sidebar-section {
+  padding: 14px 16px 10px;
+  flex-shrink: 0;
+}
+
+.sidebar-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.35);
+  margin-bottom: 8px;
+}
+
+/* Passage selector */
+.passage-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 12px 16px 0;
+  flex-shrink: 0;
+}
+
+.passage-tab {
+  flex: 1;
+  padding: 7px 0;
+  border: 1px solid rgba(212,175,55,0.3);
+  background: transparent;
+  color: rgba(255,255,255,0.55);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.03em;
+}
+
+.passage-tab:hover {
+  background: rgba(212,175,55,0.12);
+  color: var(--gold-light);
+  border-color: rgba(212,175,55,0.5);
+}
+
+.passage-tab.active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--navy);
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(212,175,55,0.35);
+}
+
+/* Question map */
+.q-map-wrap {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 16px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212,175,55,0.2) transparent;
+}
+
+.q-map-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.q-chip {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+  border-radius: 5px;
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.5);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s;
+}
+
+.q-chip:hover {
+  background: rgba(212,175,55,0.15);
+  color: var(--gold-light);
+  border-color: rgba(212,175,55,0.3);
+}
+
+.q-chip.answered {
+  background: rgba(212,175,55,0.18);
+  color: var(--gold-light);
+  border-color: rgba(212,175,55,0.35);
+}
+
+.q-chip.checked {
+  background: rgba(46,125,50,0.25);
+  color: #a5d6a7;
+  border-color: rgba(46,125,50,0.4);
+}
+
+/* Sidebar actions */
+.sidebar-actions {
+  padding: 12px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex-shrink: 0;
+  border-top: 1px solid rgba(212,175,55,0.15);
+}
+
+.btn-sidebar {
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  border: 1px solid;
+}
+
+.btn-show-keys {
+  background: var(--gold);
+  color: var(--navy);
+  border-color: var(--gold);
+}
+
+.btn-show-keys:hover {
+  background: var(--gold-light);
+  box-shadow: 0 3px 12px rgba(212,175,55,0.4);
+}
+
+.btn-clear-hl {
+  background: transparent;
+  color: rgba(255,255,255,0.55);
+  border-color: rgba(255,255,255,0.2);
+}
+
+.btn-clear-hl:hover {
+  background: rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.85);
+  border-color: rgba(255,255,255,0.35);
+}
+
+/* ── MAIN CONTENT ── */
+#main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* Top bar */
+#topbar {
+  height: 52px;
+  min-height: 52px;
+  background: var(--cream);
+  border-bottom: 1px solid var(--cream-border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.topbar-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--navy);
+  font-style: italic;
+}
+
+.topbar-meta {
+  font-size: 11px;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.topbar-passage-badge {
+  margin-left: auto;
+  background: var(--gold-pale);
+  border: 1px solid var(--gold-border);
+  color: #8a6b00;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 20px;
+  letter-spacing: 0.05em;
+}
+
+/* Split pane */
+#split-container {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Left: Passage */
+#passage-pane {
+  width: 50%;
+  min-width: 280px;
+  overflow-y: auto;
+  padding: 24px 28px;
+  background: var(--cream);
+  position: relative;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cream-border) transparent;
+}
+
+/* Splitter */
+#splitter {
+  width: 5px;
+  background: var(--cream-border);
+  cursor: col-resize;
+  flex-shrink: 0;
+  position: relative;
+  transition: background 0.2s;
+  user-select: none;
+}
+
+#splitter:hover, #splitter.dragging {
+  background: var(--gold);
+}
+
+#splitter::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 3px;
+  height: 40px;
+  background: rgba(212,175,55,0.5);
+  border-radius: 4px;
+}
+
+/* Right: Questions */
+#questions-pane {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 28px;
+  background: var(--cream-deep);
+  min-width: 280px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cream-border) transparent;
+}
+
+/* ═══════════════════════════════════════════
+   PASSAGE STYLES
+═══════════════════════════════════════════ */
+.passage-header {
+  margin-bottom: 20px;
+}
+
+.passage-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.passage-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+
+.passage-source {
+  font-size: 11px;
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.passage-divider {
+  width: 48px;
+  height: 2px;
+  background: var(--gold);
+  margin: 14px 0;
+  border-radius: 2px;
+}
+
+.passage-body {
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--ink);
+  user-select: text;
+}
+
+.passage-body p {
+  margin-bottom: 14px;
+}
+
+.passage-body .para-label {
+  font-weight: 700;
+  color: var(--navy);
+  font-size: 12px;
+}
+
+mark.hl-yellow {
+  background: var(--highlight);
+  border-radius: 2px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+mark.hl-yellow:hover {
+  background: #ffee33;
+  text-decoration: line-through;
+  text-decoration-color: rgba(0,0,0,0.3);
+}
+
+/* Highlight toolbar */
+#hl-toolbar {
+  position: fixed;
+  display: none;
+  background: var(--navy);
+  border-radius: 20px;
+  padding: 5px 8px;
+  gap: 4px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.28);
+  z-index: 2000;
+  align-items: center;
+  pointer-events: auto;
+  transform: translateX(-50%);
+}
+
+#hl-toolbar.visible {
+  display: flex;
+}
+
+/* small arrow under toolbar */
+#hl-toolbar::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--navy);
+}
+
+.hl-btn {
+  padding: 5px 14px;
+  background: var(--gold);
+  color: var(--navy);
+  border: none;
+  border-radius: 14px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.hl-btn:hover { background: var(--gold-light); }
+
+/* ═══════════════════════════════════════════
+   QUESTION GROUP STYLES
+═══════════════════════════════════════════ */
+.q-group {
+  margin-bottom: 28px;
+}
+
+.q-group-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--cream-border);
+}
+
+.q-group-num {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.q-group-instruction {
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  background: rgba(212,175,55,0.07);
+  border-left: 3px solid var(--gold);
+  padding: 8px 12px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin-bottom: 14px;
+}
+
+/* Individual question card */
+.q-card {
+  background: var(--cream);
+  border: 1px solid var(--cream-border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s;
+}
+
+.q-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.q-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.q-num-badge {
+  min-width: 26px;
+  height: 26px;
+  background: var(--navy);
+  color: var(--gold);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.q-content {
+  flex: 1;
+}
+
+.q-stem {
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+
+/* MCQ options */
+.q-options {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.q-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: var(--cream-deep);
+  border: 1px solid var(--cream-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 12px;
+}
+
+.q-option:hover {
+  background: var(--gold-pale);
+  border-color: var(--gold-border);
+}
+
+.q-option.selected {
+  background: var(--gold-pale);
+  border-color: var(--gold);
+}
+
+.opt-letter {
+  width: 20px;
+  height: 20px;
+  background: white;
+  border: 1px solid var(--cream-border);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.q-option.selected .opt-letter {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: white;
+}
+
+/* Dropdown answers for matching and judgment questions */
+.dropdown-answer-wrap {
+  margin: 10px 0 8px;
+}
+
+.dropdown-answer {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 34px 8px 11px;
+  border: 1px solid var(--cream-border);
+  border-radius: var(--radius-sm);
+  background: var(--cream-deep);
+  color: var(--ink);
+  font-family: 'Be Vietnam Pro', sans-serif;
+  font-size: 12px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.dropdown-answer option {
+  font-family: 'Be Vietnam Pro', sans-serif;
+}
+
+.dropdown-answer:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212,175,55,0.16);
+}
+
+/* Teacher answer input */
+.teacher-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.teacher-input {
+  flex: 1;
+  padding: 7px 12px;
+  background: white;
+  border: 1px solid var(--cream-border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink);
+  outline: none;
+  transition: border 0.15s;
+}
+
+.teacher-input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212,175,55,0.12);
+}
+
+.btn-check {
+  padding: 7px 16px;
+  background: var(--navy);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+
+.btn-check:hover {
+  background: var(--navy-mid);
+  box-shadow: 0 3px 10px rgba(27,42,74,0.3);
+}
+
+/* Correction panel */
+.correction-panel {
+  display: none;
+  margin-top: 10px;
+  border-top: 1px dashed var(--cream-border);
+  padding-top: 10px;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.correction-panel.open { display: flex; }
+
+.correct-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+}
+
+.correct-row.key-row {
+  background: var(--success-bg);
+  border: 1px solid #c8e6c9;
+}
+
+.correct-row.explain-row {
+  background: #fff8e1;
+  border: 1px solid #ffe082;
+}
+
+.correct-row.evidence-row {
+  background: var(--evidence-bg);
+  border: 1px solid var(--evidence-border);
+  padding: 0;
+  overflow: hidden;
+}
+
+.evidence-row-inner {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.evidence-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px 6px;
+}
+
+.btn-view-evidence {
+  width: 100%;
+  padding: 7px 12px;
+  background: rgba(144,202,249,0.18);
+  border: none;
+  border-top: 1px solid var(--evidence-border);
+  color: #1565c0;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+}
+
+.btn-view-evidence:hover {
+  background: rgba(144,202,249,0.35);
+  color: #0d47a1;
+}
+
+.btn-view-evidence.active {
+  background: #1565c0;
+  color: white;
+}
+
+/* Flash animation for evidence in passage */
+@keyframes evidenceFlash {
+  0%   { background: #ffeb3b; box-shadow: 0 0 0 3px #ffeb3b; }
+  30%  { background: #fff176; box-shadow: 0 0 0 5px rgba(255,235,59,0.5); }
+  70%  { background: #fff9c4; box-shadow: 0 0 0 3px rgba(255,235,59,0.2); }
+  100% { background: #fff59d; box-shadow: none; }
+}
+
+.evidence-flash {
+  animation: evidenceFlash 2s ease-out forwards;
+  border-radius: 3px;
+}
+
+.cr-icon {
+  font-size: 14px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.cr-label {
+  font-weight: 700;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+
+.cr-content {
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.cr-content strong { color: var(--ink); }
+
+/* Key highlight in evidence */
+.evidence-keyword {
+  background: var(--highlight);
+  border-radius: 2px;
+  padding: 0 2px;
+  font-weight: 600;
+}
+
+/* Show all keys panel */
+.all-keys-panel {
+  display: none;
+  position: fixed;
+  top: 52px;
+  right: 0;
+  width: 320px;
+  height: calc(100vh - 52px);
+  background: white;
+  border-left: 1px solid var(--cream-border);
+  box-shadow: -4px 0 24px rgba(0,0,0,0.1);
+  z-index: 100;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.all-keys-panel.open { display: block; }
+
+.all-keys-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--gold);
+}
+
+.all-keys-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.btn-close-keys {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--cream-border);
+  background: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: var(--ink-muted);
+  transition: all 0.15s;
+}
+
+.btn-close-keys:hover {
+  background: var(--cream-deep);
+  color: var(--ink);
+}
+
+.key-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.key-table tr {
+  border-bottom: 1px solid var(--cream-border);
+}
+
+.key-table tr:last-child { border-bottom: none; }
+
+.key-table td {
+  padding: 7px 8px;
+  font-size: 12px;
+}
+
+.key-table .kt-num {
+  width: 36px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.key-table .kt-key {
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.key-table .kt-type {
+  font-size: 10px;
+  color: var(--ink-muted);
+  text-align: right;
+}
+
+.key-table tr:nth-child(even) td { background: var(--cream-deep); }
+
+/* Scrollbar styling */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--cream-border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #c8bfb0; }
+
+/* ── SIDEBAR VIEWS ── */
+#sidebar-view-questions {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+#sidebar-view-questions.hidden { display: none; }
+
+#sidebar-view-report {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px 20px;
+  gap: 10px;
+  min-height: 0;
+}
+
+#sidebar-view-report.visible { display: flex; }
+
+#report-content {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#report-content.visible { display: flex; }
+
+/* ── SIDEBAR NAV TABS ── */
+.sidebar-nav {
+  display: flex;
+  gap: 0;
+  padding: 10px 14px 0;
+  flex-shrink: 0;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.snav-tab {
+  flex: 1;
+  padding: 8px 4px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: rgba(255,255,255,0.4);
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.snav-tab:hover { color: rgba(255,255,255,0.75); }
+
+.snav-tab.active {
+  color: var(--gold-light);
+  border-bottom-color: var(--gold);
+}
+
+/* ── REPORT (sidebar view) ── */
+#sidebar-view-report {
+  display: none;
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px 20px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.report-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px 12px;
+  text-align: center;
+  color: rgba(255,255,255,0.4);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.report-hint-icon { font-size: 28px; }
+
+.report-group-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.report-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: rgba(255,255,255,0.06);
+}
+
+.report-group-name {
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.75);
+  letter-spacing: 0.05em;
+}
+
+.report-group-score {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.report-group-score.good  { background: rgba(76,175,80,0.25); color: #a5d6a7; }
+.report-group-score.mid   { background: rgba(255,193,7,0.2);  color: #fff176; }
+.report-group-score.bad   { background: rgba(244,67,54,0.2);  color: #ef9a9a; }
+
+.report-q-list {
+  padding: 6px 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.report-q-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: rgba(255,255,255,0.55);
+}
+
+.rq-num {
+  width: 20px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.4);
+}
+
+.rq-status { font-size: 12px; }
+
+.rq-diag {
+  flex: 1;
+  font-size: 10px;
+  color: rgba(255,255,255,0.45);
+  font-style: italic;
+}
+
+.report-summary-box {
+  background: rgba(212,175,55,0.1);
+  border: 1px solid rgba(212,175,55,0.25);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-top: 4px;
+}
+
+.report-summary-title {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.report-focus-item {
+  font-size: 10px;
+  color: rgba(255,255,255,0.7);
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  line-height: 1.4;
+}
+
+.report-focus-item:last-child { border-bottom: none; }
+
+.report-focus-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.btn-export-report {
+  width: 100%;
+  padding: 9px;
+  background: var(--gold);
+  color: var(--navy);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: all 0.2s;
+}
+
+.btn-export-report:hover { background: var(--gold-light); }
+
+/* ── QUESTION TYPE BADGE (clickable) ── */
+.q-type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--navy);
+  cursor: pointer;
+  border-bottom: 1px dashed var(--navy);
+  transition: all 0.15s;
+  user-select: none;
+}
+
+.q-type-badge:hover {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+}
+
+.q-type-badge .tip-icon {
+  font-size: 12px;
+  font-style: normal;
+  opacity: 0.6;
+}
+
+/* ── TIPS PANEL (slide-in từ phải) ── */
+.tips-panel {
+  position: fixed;
+  top: 52px;
+  right: -420px;
+  width: 400px;
+  height: calc(100vh - 52px);
+  background: white;
+  border-left: 1px solid var(--cream-border);
+  box-shadow: -6px 0 30px rgba(0,0,0,0.12);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  transition: right 0.3s cubic-bezier(0.4,0,0.2,1);
+  overflow: hidden;
+}
+
+.tips-panel.open { right: 0; }
+
+.tips-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 18px 20px 14px;
+  border-bottom: 2px solid var(--gold);
+  flex-shrink: 0;
+  background: var(--navy);
+}
+
+.tips-panel-eyebrow {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(212,175,55,0.7);
+  margin-bottom: 4px;
+}
+
+.tips-panel-title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: white;
+  font-style: italic;
+}
+
+.tips-panel-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+/* Tips content blocks */
+.tips-section {
+  margin-bottom: 20px;
+}
+
+.tips-section-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--cream-border);
+}
+
+.tips-overview {
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.7;
+  background: var(--cream-deep);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  border-left: 3px solid var(--navy);
+}
+
+.tips-item {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+  align-items: flex-start;
+}
+
+.tips-item-num {
+  width: 22px;
+  height: 22px;
+  background: var(--navy);
+  color: var(--gold);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.tips-item-text {
+  font-size: 12px;
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+.tips-item-text strong { color: var(--navy); }
+
+.tips-trap {
+  display: flex;
+  gap: 8px;
+  background: #fff3e0;
+  border: 1px solid #ffcc02;
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #7b4a00;
+  line-height: 1.5;
+  align-items: flex-start;
+}
+
+.tips-trap-icon { flex-shrink: 0; font-size: 14px; }
+
+.tips-band {
+  display: flex;
+  gap: 8px;
+  background: linear-gradient(135deg, #f3e5f5, #e8f5e9);
+  border: 1px solid #ce93d8;
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: var(--ink);
+  line-height: 1.5;
+  align-items: flex-start;
+}
+
+.tips-band-icon { flex-shrink: 0; font-size: 14px; }
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--ink-muted);
+}
+
+.empty-state-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-state-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--navy);
+  margin-bottom: 6px;
+}
+.empty-state-sub { font-size: 13px; }
+</style>
+</head>
+<body>
+
+<!-- Highlight toolbar (floating) -->
+<div id="hl-toolbar">
+  <button class="hl-btn" onclick="applyHighlight()">✏️ Highlight</button>
+</div>
+
+<!-- All Keys Panel (slide-in) -->
+<div id="all-keys-panel" class="all-keys-panel">
+  <div class="all-keys-header">
+    <span class="all-keys-title">Answer Key — All 40 Qs</span>
+    <button class="btn-close-keys" onclick="toggleAllKeys(false)">✕</button>
+  </div>
+  <table class="key-table" id="key-table-body"></table>
+</div>
+
+<!-- Tips Panel (slide-in từ phải, click vào question type badge) -->
+<div id="tips-panel" class="tips-panel">
+  <div class="tips-panel-header">
+    <div>
+      <div class="tips-panel-eyebrow">Hướng dẫn dạng bài</div>
+      <div class="tips-panel-title" id="tips-panel-title">—</div>
+    </div>
+    <button class="btn-close-keys" onclick="closeTipsPanel()">✕</button>
+  </div>
+  <div id="tips-panel-body" class="tips-panel-body"></div>
+</div>
+
+<div id="app">
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">G.EDU</div>
+      <div class="logo-sub">Teacher Edition · Reading</div>
+      <div class="logo-test-name" id="sidebar-test-name">—</div>
+    </div>
+
+    <!-- Sidebar Nav -->
+    <div class="sidebar-nav">
+      <button class="snav-tab active" id="snav-questions" onclick="switchSidebarView('questions')">📋 Câu hỏi</button>
+      <button class="snav-tab" id="snav-report" onclick="switchSidebarView('report')">📊 Báo cáo</button>
+    </div>
+
+    <!-- VIEW: Questions -->
+    <div id="sidebar-view-questions">
+    <!-- Passage Tabs -->
+    <div class="passage-tabs">
+      <button class="passage-tab active" onclick="switchPassage(0)" id="tab-0">P1</button>
+      <button class="passage-tab" onclick="switchPassage(1)" id="tab-1">P2</button>
+      <button class="passage-tab" onclick="switchPassage(2)" id="tab-2">P3</button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Question Map</div>
+    </div>
+    <div class="q-map-wrap">
+      <div class="q-map-grid" id="q-map"></div>
+    </div>
+
+    <div class="sidebar-actions">
+      <button class="btn-sidebar btn-show-keys" onclick="toggleAllKeys(true)">📋 Show All Keys</button>
+      <button class="btn-sidebar btn-clear-hl" onclick="clearAllHighlights()">🧹 Clear Highlights</button>
+    </div>
+    </div><!-- end sidebar-view-questions -->
+
+    <!-- VIEW: Báo cáo -->
+    <div id="sidebar-view-report">
+      <div class="report-hint" id="report-hint">
+        <div class="report-hint-icon">📝</div>
+        <div>Check các câu hỏi bên phải để tạo báo cáo phân tích lỗi cho học sinh.</div>
+      </div>
+      <div id="report-content"></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div id="main">
+    <!-- Topbar -->
+    <div id="topbar">
+      <span class="topbar-title">Reading Correction Tool</span>
+      <span class="topbar-meta" id="topbar-meta">IELTS Academic — Full Test</span>
+      <span class="topbar-passage-badge" id="passage-badge">Passage 1</span>
+    </div>
+
+    <!-- Split Container -->
+    <div id="split-container">
+      <!-- Left: Passage -->
+      <div id="passage-pane">
+        <div id="passage-content">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Splitter -->
+      <div id="splitter"></div>
+
+      <!-- Right: Questions -->
+      <div id="questions-pane">
+        <div id="questions-content">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   TEACHER_DATA — JSON TEMPLATE
+   Điền dữ liệu vào đây để tạo bài test. Không sửa code bên dưới.
+   ───────────────────────────────────────────────────────────────
+   SCHEMA:
+   {
+     meta: {
+       title: string,        // Tên bộ đề, hiển thị ở topbar
+       testName: string,     // Tên test cụ thể, hiển thị ở sidebar (vd: "Reading Test 3")
+       totalQuestions: number // Tổng số câu (thường 40)
+     },
+     passages: [
+       {
+         id: number,         // 0, 1, 2 (tương ứng P1, P2, P3)
+         title: string,      // Tiêu đề bài đọc
+         source: string,     // Nguồn bài đọc (vd: "Adapted from Nature, 2023")
+         qRange: [start, end], // Phạm vi câu hỏi (vd: [1, 13])
+         paragraphs: [
+           {
+             label: string,  // Nhãn đoạn: "A", "B", "C"...
+             text: string    // Nội dung đoạn văn
+           }
+         ]
+       }
+     ],
+     questions: [
+       {
+         passageId: number,  // 0, 1, hoặc 2
+         groupId: string,    // ID nhóm, vd: "P1G1"
+         type: string,       // Loại câu: "TRUE/FALSE/NOT GIVEN" | "Multiple Choice" |
+                             //   "Short Answer Questions" | "Matching Headings" |
+                             //   "Matching Information" | "Summary Completion"
+         instruction: string, // Hướng dẫn làm bài (tiếng Anh, như đề IELTS)
+         items: [
+           {
+             id: number,     // Số thứ tự câu (1–40, liên tục)
+             stem: string,   // Nội dung câu hỏi / câu phát biểu
+             options: [      // CHỈ dùng cho Multiple Choice
+               "A. ...",     // Format: "A. nội dung"
+               "B. ...",
+               "C. ...",
+               "D. ..."
+             ],
+             key: string,    // Đáp án đúng. MCQ: "A"/"B"/"C"/"D". T/F/NG: "TRUE"/"FALSE"/"NOT GIVEN"
+                             // Short Answer: từ/cụm từ trích từ bài. Nhiều đáp án: "ans1 / ans2"
+             explanation: string, // Giải thích bằng tiếng Việt
+             evidence: string     // Câu/cụm từ trích nguyên văn từ bài làm evidence
+           }
+         ]
+       }
+     ]
+   }
+═══════════════════════════════════════════════════════════════ */
+const TEACHER_DATA = {
+  "meta": {
+    "title": "IELTS Academic Reading",
+    "testName": "Reading Test 4",
+    "totalQuestions": 40
+  },
+  "passages": [
+    {
+      "id": 0,
+      "title": "Traditional Farming in Zambia's Luapula Province",
+      "source": "IELTS Reading Test 4",
+      "qRange": [
+        1,
+        13
+      ],
+      "paragraphs": [
+        {
+          "label": "A",
+          "text": "By tradition, land in Luapula Province is not owned by individuals but, as in many other parts of Africa, is allocated by the headman or headwoman of a village to people of either sex according to need. Since land is generally prepared by hand, a single family group cannot take on a very large area, so land has not been a limiting resource over large parts of the province. However, that situation has already changed near the main towns, and there has long been a scarcity of land for cultivation in the river valley. In both these areas, registered ownership patterns are becoming prevalent."
+        },
+        {
+          "label": "B",
+          "text": "Most of the traditional cropping in Luapula Province is based on citemene, a system whereby crops are grown on the ashes of tree branches. As a rule, entire trees are pollarded rather than felled, so that they can regenerate. Branches are cut over an area of land of varying size early in the dry season and then stacked to dry out. The wood is fired before the onset of the rains, and in the first year, the area is planted with the African cereal called finger millet. The grain of this crop is used to brew local drinks such as cipumu, which contributes several vitamins of the B complex to people's diets. Cipumu is also used in cementing reciprocal working relationships."
+        },
+        {
+          "label": "C",
+          "text": "During the second year, and possibly for a few years more, the area is planted with various combinations of annuals such as maize, pumpkins, sweet potatoes, groundnuts, beans, and various leafy vegetables, grown with a certain amount of rotation. The diverse sequence ends with the vegetable cassava, which is often planted next to the last but one crop before this is harvested."
+        },
+        {
+          "label": "D",
+          "text": "Richards observed that the practice of citemene entails a definite division of labour; men and women perform different tasks. The men stake out plots in an unobtrusive manner, since it is considered provocative towards one's neighbours to mark boundaries in an explicit way. The dangerous work of felling branches is also the men's province: Branches are then stacked by women and fired by men. Women and men cooperate in the planting work, but the harvesting is always done by women."
+        },
+        {
+          "label": "E",
+          "text": "At the beginning of the citemene cycle, little weeding is necessary, since the firing of the branches effectively destroys weeds, but as the cycle progresses, weeds increase, and nutrients eventually become depleted to a point where further effort with annual crops is not worthwhile. At this point, cassava is planted, since it can produce a crop on soil that is almost exhausted. Thereafter, the plot is abandoned, and a new area is pollarded for the next cycle."
+        },
+        {
+          "label": "F",
+          "text": "When forest is not available, a situation which is increasingly the case nowadays, a series of ridges is built, in which combinations of maize, beans, groundnuts, and sweet potatoes are then planted, usually followed by cassava. These plots are normally tended by women and provide subsistence."
+        },
+        {
+          "label": "G",
+          "text": "Where their roots have year-round access to water, mango, guava, and oil-palm trees are often grown around houses, forming a traditional agro-forestry system, and some of the fruit from these is sold by the roadside or in local markets. In addition, local varieties of rice are sometimes planted in waterlogged ground during the rainy season."
+        },
+        {
+          "label": "H",
+          "text": "Fishing has always been a far more remunerative activity in Luapula than crop husbandry. It provides a much-needed protein supplement to the diet, as well as being the one substantial source of cash. Mueh fish is dried for sale to areas away from the main waterways. The Mweru and Bangweulu Lake Basins are the main areas of year-round fishing, but the Luapula River is also exploited during the latter part of the dry season. Several previously abundant and desirable species have all but disappeared from Lake Mweru, apparently due to overfishing."
+        },
+        {
+          "label": "I",
+          "text": "Regarding animal husbandry, only small numbers of cattle or oxen are kept in the province owing to the prevalence of the tsetse fly. The resulting absence of animal power for pulling machinery greatly limits people's ability to plough and cultivate land: a married couple can rarely manage to prepare an area of more than half a hectare by hand-hoeing. However, most people keep freely roaming chickens and goats. These act as a reserve for bartering, but may also be occasionally slaughtered for ceremonies or for entertaining important visitors. These animals are not a standard part of most people's diet."
+        },
+        {
+          "label": "J",
+          "text": "Until recently, citemene has been an ingenious system for providing seasonal, high-quality cereals and vegetables in regions of acidic, heavily leached soils. Nutritionally, the most serious deficiency has been that of protein. However, this could be alleviated when fish were available, provided that cultivators lived near the valley or could find a source of dried fish. The citemene/fishing system was well adapted to the ecology of the woodland regions and sustainable for long periods, but only as long as human population densities stayed at low levels."
+        },
+        {
+          "label": "K",
+          "text": "Although population densities are still much lower today than in many other parts of the world, neither the fisheries nor the woodlands of Luapula are capable, with unmodified traditional practices, of supporting the expanding population in a sustainable manner. For instance, even in a normal season, diets suffer from a lack of energy, protein, vitamins, and minerals. It will therefore be necessary in the future to intensify and diversify productive systems."
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "title": "Babies cry in their mother tongue",
+      "source": "IELTS Reading Test 4",
+      "qRange": [
+        14,
+        26
+      ],
+      "paragraphs": [
+        {
+          "label": "A",
+          "text": "It is already known that human foetuses become attentive listeners in the final trimester of pregnancy. 'The mother's voice in particular is sensed early on,' explains Professor Amelia Finlayson of the Institute for Human Cognitive and Brain Sciences in Leipzig. 'Human foetuses perceive information filtered at around 400 hertz, but they cannot hear the actual words. It is a bit like holding your head under water when someone is talking next to the bath.'"
+        },
+        {
+          "label": "B",
+          "text": "Finlayson's research indicates that newborn babies probably cannot distinguish between the accents of Welsh and Northern Scottish people or between Low German and Upper Bavarian, but they can recognise major differences in the intonation patterns of their respective mother tongues. The Leipzig researchers showed that in an earlier experiment, by means of physiological studies of babies of three to four months of age. For that study, the babies had hoods with electrodes put on their heads, and had recordings of different intonation patterns played to them. The children's brainwaves reacted to the differences even when they were asleep."
+        },
+        {
+          "label": "C",
+          "text": "At the same time, Doctor Katya Williams of the University of Wurzburg first suggested in her PhD thesis that babies' crying might be a stage in their linguistic development. Said Williams: 'It used to be thought that a baby's cry was just a signal of alarm to call its mother. This assumption was corrected when we noticed that the cries are not the same from week to week. What biological purpose would that have? If a fire siren sounded different every day, we would not even recognise it!'"
+        },
+        {
+          "label": "D",
+          "text": "The question thus presented itself as to whether babies' cries already showed the intonation patterns of their different mother tongues. To study this, the Leipzig brain researchers and the 'screaming researchers' of the University of Wurzburg worked in collaboration with their colleagues at the Laboratory of Cognitive Sciences and Linguistics, at the Ecole Normale Superieure in Paris, to devise a new experiment. German and French babies were selected for the comparison because the differences in the intonation shapes of these two mother tongues are particularly pronounced. For example, the German word Papa is Papa in French."
+        },
+        {
+          "label": "E",
+          "text": "These three research groups made a comparison of recordings of 60 healthy newborns aged between two and five days old: 30 infants born into French-speaking families and 30 born into German-speaking families. Whenever the babies were hungry or thirsty or simply wanted their mothers and announced the fact by crying, the researchers were at the ready with their microphones and recorded their complaints. More than 20 hours of recordings of babies' crying were then fed into a computer for the purpose of analysis."
+        },
+        {
+          "label": "F",
+          "text": "The amazing result, published in the journal Modern Biology, is that just a few days after birth, babies use the acoustic input they perceive in the uterus to adapt their linguistic production to their target mother tongue. The melody of the German babies' screams usually began loudly and at a high pitch and then followed a downward curve, while the French babies more often screamed with a rising melody contour. Thus, they reproduce precisely the intonation patterns that are characteristic of their respective mother tongues. This proves, says the team of researchers, that babies' cries are attempts to communicate specifically with their mothers. 'Newborns are probably highly motivated to imitate their mother's behaviour in order to attract her and foster bonding and therefore physical nourishment,' they wrote. 'Because melody contour may be the only aspect of their mother's speech that newborns are able to imitate, this might explain why we found melody contour imitation at that early age.' This finding is interesting because it suggests that babies are producing sounds they have heard in the womb, meaning that this is learning rather than an innate behaviour."
+        },
+        {
+          "label": "G",
+          "text": "Furthermore, the findings are consistent with the hypothesis that linguistic development does not just begin from the age of nine to ten months, with the first babbling resembling language such as 'mam-mam-mam' or 'ba-ba-ba', but with the very first sounds that babies produce. 'We are born to learn language. And that starts right away,' says Dr Katya Williams. Dr Williams' colleague, Mr Walter Meade, discovered that this initial sensitivity to the melodic features of language assists infants to subsequently learn their mother tongue. 'The melodic patterns practised in crying are building blocks for eventual sound production, such as gurgling and babbling, right up to the first words and sentences,' says Meade."
+        },
+        {
+          "label": "H",
+          "text": "The results also demonstrated once again how language distinguishes human infants from all other primates. According to Williams, among baby chimpanzees, the 'crying melody' is closely associated with the build-up and reduction of pressure in the lungs, and is not generated by a mental process. 'In comparison with the sounds of other primates, the cries of a newborn human baby display a fantastic repertoire of melodic and rhythmic variations,' she adds. 'Our babies are expert vocalists in comparison with all the other animals. Could that offer some small consolation for nerve-wracked parents?'"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Ancient Rome: archaeologists are trying to understand more about the early history of the city",
+      "source": "IELTS Reading Test 4",
+      "qRange": [
+        27,
+        40
+      ],
+      "paragraphs": [
+        {
+          "label": "A",
+          "text": "From ancient times to the present, historians have asked the question: How and why did an ordinary little town in central Italy grow so much bigger than any other in the ancient Mediterranean and come to control such a huge empire? During the first century BCE, Roman writers themselves began systematically to study the earlier centuries of their city and their empire. Yet these historians had little more direct evidence of the earliest phases of Rome's history than modern writers have, and in some ways perhaps not as much, as there were no surviving documents or archives. Their histories about the foundation of ancient Rome tell us a good deal about how the Romans saw their city, their values, and their failings. However, they tell us very little indeed about what they claim to inform us about: that is, what earliest Rome was actually like. One fact is obvious. Rome was already a very old city by 63 BCE, the birth date of its first emperor. But how exactly are we to access reliable information about the origins of Rome?"
+        },
+        {
+          "label": "B",
+          "text": "One way of doing this is by turning away from the histories of Roman writers and seeking out clues in the Latin language, or in later Roman institutions that might point back to features of earliest Rome. Much more tangible, however, is the evidence of archaeology. Dig down deep in the city of Rome, below the visible ancient monuments, and a few traces of a much earlier settlement or settlements remain. Beneath the Forum itself lie the remains of an early cemetery, which caused tremendous excitement when they were first unearthed at the start of the 20th century. Cemeteries imply the existence of a community, and traces of that are presumably to be found in the groups of huts whose faint outlines have been detected under various parts of the later city, including on the Palatine. We have little idea of the nature of these huts beyond their construction in wood, clay, and thatch, and still less of the lifestyle they supported. But we can fill in some of the gaps if we look just outside Rome. One of the best preserved and most carefully excavated of these early structures was found at Fidenae, a few miles north of the city, in the 1980s. It is a rectangular building, some six by five metres, made of wood and rammed earth — a construction method still utilised up to the present day — with a simple porch around it, formed by the overhanging roof. Inside was a central hearth, some large pottery storage jars, and traces of predictable foodstuffs and domestic animals."
+        },
+        {
+          "label": "C",
+          "text": "There are vivid glimpses of human and other life here; the question is, what do those glimpses add up to? The archaeological remains certainly demonstrate that there is a long and rich prehistory behind the ancient Rome we can still see, but quite how long that prehistory is is another matter."
+        },
+        {
+          "label": "D",
+          "text": "Part of the problem is the conditions of excavation in the city itself. The site of Rome has been so intensively built on for centuries that we find these traces of early occupation only in spots that happen not to have been disturbed. The foundations dug in the first and second centuries CE for the vast marble temples of the forum obliterated much of what then lay beneath the surface; the cellars of grand Renaissance houses cut through even more ancient remains in other parts of the city. So we have tiny snapshots, never the big picture. This is archaeology at its most difficult, and although new fragments of evidence emerge all the time, its interpretation, and reinterpretation is almost always contested and often controversial. For example, there is an ongoing debate about whether the small pieces of wattle and daub found in excavations in the Forum in the mid-20th century indicate that there was an early hut settlement there too, or whether they were inadvertently introduced as part of the rubble used a few centuries later to provide a new raised surface for the area. It has to be said that this place, though fine for a cemetery, would have been rather damp and marshy for a village."
+        },
+        {
+          "label": "E",
+          "text": "Precise dating is even more contentious. It cannot be stressed enough that there is no certain independent date for any of the archaeological material from earliest Rome or the area around, and that arguments still rage about the age of almost every major find. It has taken decades of work over the past century or so — using such diagnostics as the existence of wheel-made pottery, the occasional presence on graves of Greek ceramics and careful comparison from site to site — to produce a rough chronological scheme covering the period from around 1000 to 600 BCE."
+        },
+        {
+          "label": "F",
+          "text": "On that basis, the earliest burials in Rome would have been around 1000 BCE, and the earliest known settlements around 750–700 BCE. But even these dates are far from certain. Recent scientific methods — including radiocarbon dating, which calculates the age of any organic material — have suggested that they are all too young, by as much as a hundred years. The building at Fidenae, for example, was dated around the middle of the eighth century BCE according to traditional archaeological criteria, but that is pushed back to around the end of the ninth century BCE if we follow radiocarbon analysis. If anything, Rome appears to be getting older."
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "passageId": 0,
+      "groupId": "P1G1",
+      "type": "Sentence Completion",
+      "instruction": "Complete the sentences below. Write NO MORE THAN THREE WORDS from the passage for each answer.",
+      "items": [
+        {
+          "id": 1,
+          "stem": "In Luapula Province, land has traditionally been given to people on the basis of _____.",
+          "key": "need",
+          "explanation": "Cụm 'on the basis of' tương đương với 'according to'. Bài nói đất được phân bổ cho người dân 'according to need'.",
+          "evidence": "allocated by the headman or headwoman of a village to people of either sex according to need"
+        },
+        {
+          "id": 2,
+          "stem": "The citemene system involves planting crops in the _____ of wood.",
+          "key": "ashes",
+          "explanation": "Câu hỏi paraphrase 'ashes of tree branches' thành 'of wood'. Từ cần điền là 'ashes'.",
+          "evidence": "crops are grown on the ashes of tree branches"
+        },
+        {
+          "id": 3,
+          "stem": "In the citemene system _____ is the last crop to be planted.",
+          "key": "vegetable cassava / the vegetable cassava",
+          "explanation": "Từ khóa là 'the last crop'. Đoạn văn nói rõ chuỗi cây trồng 'ends with the vegetable cassava'.",
+          "evidence": "The diverse sequence ends with the vegetable cassava"
+        },
+        {
+          "id": 4,
+          "stem": "In areas without trees, crops are planted in a _____.",
+          "key": "series of ridges",
+          "explanation": "Bài nói khi không có rừng thì 'a series of ridges is built' rồi cây trồng được gieo ở đó.",
+          "evidence": "a series of ridges is built, in which combinations of maize, beans, groundnuts, and sweet potatoes are then planted"
+        },
+        {
+          "id": 5,
+          "stem": "If conditions are right, fruit trees may be planted near _____.",
+          "key": "houses",
+          "explanation": "Điều kiện đúng là rễ cây có nước quanh năm; khi đó cây ăn quả thường được trồng 'around houses'.",
+          "evidence": "mango, guava, and oil-palm trees are often grown around houses"
+        }
+      ]
+    },
+    {
+      "passageId": 0,
+      "groupId": "P1G2",
+      "dropdownOptions": ["A - fish", "B - goats", "C - oxen"],
+      "type": "Matching Features",
+      "instruction": "Look at the following statements (Questions 6–9) and the list of animals below. Match each statement with the correct animal, A, B or C. List of Animals: A. fish  B. goats  C. oxen.",
+      "items": [
+        {
+          "id": 6,
+          "stem": "They yield the biggest profits for farmers.",
+          "key": "A",
+          "explanation": "'Far more remunerative' nghĩa là mang lại lợi nhuận cao hơn nhiều. Đối tượng được nhắc tới là fishing/fish.",
+          "evidence": "Fishing has always been a far more remunerative activity in Luapula than crop husbandry"
+        },
+        {
+          "id": 7,
+          "stem": "They may be consumed on special occasions.",
+          "key": "B",
+          "explanation": "Goats được nêu cùng chickens là vật nuôi đôi khi bị giết thịt trong nghi lễ hoặc để tiếp khách quan trọng. Trong danh sách lựa chọn chỉ có goats phù hợp.",
+          "evidence": "most people keep freely roaming chickens and goats ... may also be occasionally slaughtered for ceremonies or for entertaining important visitors"
+        },
+        {
+          "id": 8,
+          "stem": "Because of insect pests they do not thrive.",
+          "key": "C",
+          "explanation": "Oxen/cattle chỉ được nuôi với số lượng nhỏ do ruồi tsetse xuất hiện nhiều.",
+          "evidence": "only small numbers of cattle or oxen are kept in the province owing to the prevalence of the tsetse fly"
+        },
+        {
+          "id": 9,
+          "stem": "They are often preserved and sold outside the local area.",
+          "key": "A",
+          "explanation": "Fish được phơi khô để bán tới các khu vực xa đường thủy chính, tức là được bảo quản và bán ra ngoài khu vực địa phương.",
+          "evidence": "fish is dried for sale to areas away from the main waterways"
+        }
+      ]
+    },
+    {
+      "passageId": 0,
+      "groupId": "P1G3",
+      "type": "TRUE/FALSE/NOT GIVEN",
+      "instruction": "Choose TRUE if the statement agrees with the information given in the text, choose FALSE if the statement contradicts the information, or choose NOT GIVEN if there is no information on this.",
+      "items": [
+        {
+          "id": 10,
+          "stem": "Agricultural land is usually prepared without the help of oxen.",
+          "key": "TRUE",
+          "explanation": "Bài nói thiếu sức kéo của động vật và người dân chủ yếu phải cuốc đất bằng tay, nên phát biểu này đúng.",
+          "evidence": "the absence of animal power for pulling machinery greatly limits people's ability to plough and cultivate land ... by hand-hoeing"
+        },
+        {
+          "id": 11,
+          "stem": "Children are a source of extra labour during busy periods.",
+          "key": "NOT GIVEN",
+          "explanation": "Bài chỉ nói vai trò của đàn ông và phụ nữ, không cung cấp thông tin nào về trẻ em lao động mùa vụ.",
+          "evidence": "men and women perform different tasks ... Women and men cooperate in the planting work, but the harvesting is always done by women"
+        },
+        {
+          "id": 12,
+          "stem": "The people of Luapula Province eat chicken on a regular basis.",
+          "key": "FALSE",
+          "explanation": "Chicken và goats không phải phần thường xuyên trong chế độ ăn; chỉ thỉnh thoảng dùng trong dịp đặc biệt.",
+          "evidence": "These animals are not a standard part of most people's diet"
+        }
+      ]
+    },
+    {
+      "passageId": 0,
+      "groupId": "P1G4",
+      "type": "Multiple Choice",
+      "instruction": "Choose the correct answer.",
+      "items": [
+        {
+          "id": 13,
+          "stem": "What is the writer's opinion about traditional farming methods in Luapula Province?",
+          "options": [
+            "A. They meet all the dietary needs of the local population.",
+            "B. The region's natural resources have not been fully exploited.",
+            "C. They will be inadequate to support a growing population.",
+            "D. A larger labour force will be required for maximum efficiency."
+          ],
+          "key": "C",
+          "explanation": "Đoạn kết kết luận rõ rằng với các phương pháp truyền thống chưa cải biến, nguồn cá và rừng không thể hỗ trợ dân số đang tăng một cách bền vững.",
+          "evidence": "neither the fisheries nor the woodlands of Luapula are capable, with unmodified traditional practices, of supporting the expanding population in a sustainable manner"
+        }
+      ]
+    },
+    {
+      "passageId": 1,
+      "groupId": "P2G1",
+      "dropdownOptions": ["A", "B", "C", "D", "E", "F", "G", "H"],
+      "type": "Matching Information",
+      "instruction": "Reading Passage 2 has eight paragraphs, A–H. Which paragraph contains the following information? Choose the correct letter, A–H.",
+      "items": [
+        {
+          "id": 14,
+          "stem": "a description of the methodology of an experiment carried out by several research institutes",
+          "key": "E",
+          "explanation": "Đoạn E mô tả chi tiết cách ba nhóm nghiên cứu so sánh bản ghi âm của 60 trẻ sơ sinh và phân tích dữ liệu bằng máy tính.",
+          "evidence": "These three research groups made a comparison of recordings of 60 healthy newborns ... More than 20 hours of recordings ... were then fed into a computer"
+        },
+        {
+          "id": 15,
+          "stem": "the rationale for choosing the participants of an experiment",
+          "key": "D",
+          "explanation": "Đoạn D nêu lý do chọn trẻ sơ sinh Đức và Pháp: khác biệt ngữ điệu giữa hai tiếng mẹ đẻ này rất rõ.",
+          "evidence": "German and French babies were selected for the comparison because the differences in the intonation shapes of these two mother tongues are particularly pronounced"
+        },
+        {
+          "id": 16,
+          "stem": "a suggestion that babies are driven to copy their mothers to gain food",
+          "key": "F",
+          "explanation": "Đoạn F nói trẻ sơ sinh có động lực bắt chước mẹ để thu hút mẹ, tăng gắn kết và nhờ đó nhận được nuôi dưỡng thể chất.",
+          "evidence": "highly motivated to imitate their mother's behaviour in order to attract her and foster bonding and therefore physical nourishment"
+        },
+        {
+          "id": 17,
+          "stem": "an account of the methodology of a past experiment carried out by the Leipzig researchers",
+          "key": "B",
+          "explanation": "Đoạn B mô tả thí nghiệm trước đó: cho trẻ đội mũ có điện cực và nghe các bản ghi ngữ điệu khác nhau rồi đo phản ứng sóng não.",
+          "evidence": "For that study, the babies had hoods with electrodes put on their heads, and had recordings of different intonation patterns played to them"
+        },
+        {
+          "id": 18,
+          "stem": "an illustration of the limitation of babies' ability to hear inside the womb",
+          "key": "A",
+          "explanation": "Đoạn A giải thích thai nhi chỉ nghe được thông tin đã lọc, không nghe được từ thực tế; ví như nghe người nói khi úp đầu dưới nước.",
+          "evidence": "they cannot hear the actual words. It is a bit like holding your head under water when someone is talking next to the bath"
+        },
+        {
+          "id": 19,
+          "stem": "an assertion that babies of different nationalities cry with different intonation",
+          "key": "F",
+          "explanation": "Đoạn F đối chiếu rõ tiếng khóc của trẻ Đức và Pháp có đường nét giai điệu khác nhau.",
+          "evidence": "the German babies' screams ... followed a downward curve, while the French babies more often screamed with a rising melody contour"
+        }
+      ]
+    },
+    {
+      "passageId": 1,
+      "groupId": "P2G2",
+      "dropdownOptions": ["A - Professor Amelia Finlayson", "B - Doctor Katya Williams", "C - Mr Walter Meade"],
+      "type": "Matching Features",
+      "instruction": "Look at the following statements (Questions 20–23) and the list of researchers below. Match each statement with the correct researcher, A, B or C. List of researchers: A. Professor Amelia Finlayson  B. Doctor Katya Williams  C. Mr Walter Meade.",
+      "items": [
+        {
+          "id": 20,
+          "stem": "Important everyday sounds must remain consistent in order to be understood.",
+          "key": "B",
+          "explanation": "Katya Williams dùng ví dụ còi báo cháy: nếu âm thanh thay đổi mỗi ngày thì con người sẽ không nhận ra.",
+          "evidence": "If a fire siren sounded different every day, we would not even recognise it"
+        },
+        {
+          "id": 21,
+          "stem": "The different tones used in crying help babies to learn language later on.",
+          "key": "C",
+          "explanation": "Walter Meade cho rằng các mẫu giai điệu khi khóc là nền tảng cho việc tạo âm thanh và ngôn ngữ sau này.",
+          "evidence": "The melodic patterns practised in crying are building blocks for eventual sound production"
+        },
+        {
+          "id": 22,
+          "stem": "The tune of young primates' cries is created by their breathing, not their brain.",
+          "key": "B",
+          "explanation": "Williams nói ở tinh tinh con, giai điệu tiếng khóc gắn với áp lực trong phổi chứ không do quá trình tinh thần tạo ra.",
+          "evidence": "the 'crying melody' is closely associated with the build-up and reduction of pressure in the lungs, and is not generated by a mental process"
+        },
+        {
+          "id": 23,
+          "stem": "Unborn babies in the womb are focused on the voice of one specific person.",
+          "key": "A",
+          "explanation": "Finlayson nói rõ giọng mẹ là âm thanh được thai nhi cảm nhận từ rất sớm.",
+          "evidence": "The mother's voice in particular is sensed early on"
+        }
+      ]
+    },
+    {
+      "passageId": 1,
+      "groupId": "P2G3",
+      "type": "Sentence Completion",
+      "instruction": "Complete the sentences below. Write ONE WORD ONLY from the passage for each answer.",
+      "items": [
+        {
+          "id": 24,
+          "stem": "Professor Amelia Finlayson doubts unborn babies can recognise different _____.",
+          "key": "words",
+          "explanation": "Cần phân biệt unborn babies với newborn babies. Đoạn A nói thai nhi không thể nghe được 'the actual words'.",
+          "evidence": "Human foetuses perceive information filtered at around 400 hertz, but they cannot hear the actual words"
+        },
+        {
+          "id": 25,
+          "stem": "In the first Leipzig experiment, the _____ of babies changed upon hearing different intonation patterns.",
+          "key": "brainwaves",
+          "explanation": "Thí nghiệm trước của Leipzig ghi nhận phản ứng ở sóng não khi trẻ nghe các mẫu ngữ điệu khác nhau.",
+          "evidence": "The children's brainwaves reacted to the differences even when they were asleep"
+        },
+        {
+          "id": 26,
+          "stem": "Early scientists believed that babies cried for no other reason than as a _____ that they wanted their parents.",
+          "key": "signal",
+          "explanation": "Williams nói trước đây người ta cho rằng tiếng khóc chỉ là một 'signal of alarm' để gọi mẹ. Từ cần điền là signal.",
+          "evidence": "a baby's cry was just a signal of alarm to call its mother"
+        }
+      ]
+    },
+    {
+      "passageId": 2,
+      "groupId": "P3G1",
+      "dropdownOptions": ["YES - agrees with the claims of the writer", "NO - contradicts the claims of the writer", "NOT GIVEN - it is impossible to say what the writer thinks"],
+      "type": "YES/NO/NOT GIVEN",
+      "instruction": "Choose YES if the statement agrees with the claims of the writer, choose NO if the statement contradicts the claims of the writer, or choose NOT GIVEN if it is impossible to say what the writer thinks about this.",
+      "items": [
+        {
+          "id": 27,
+          "stem": "Historians have expressed little curiosity about the rise of the Roman Empire.",
+          "key": "NO",
+          "explanation": "Ngay câu mở đầu đã nói từ thời cổ đại đến nay, các sử gia luôn đặt câu hỏi vì sao Rome phát triển mạnh như vậy. Điều này trái với 'little curiosity'.",
+          "evidence": "From ancient times to the present, historians have asked the question: How and why did an ordinary little town ... come to control such a huge empire?"
+        },
+        {
+          "id": 28,
+          "stem": "Accounts from the first century BCE of Rome's origins may be less reliable than 21st-century accounts.",
+          "key": "YES",
+          "explanation": "Tác giả nói các sử gia La Mã khi đó có ít bằng chứng trực tiếp hơn các tác giả hiện đại, nên các ghi chép của họ có thể kém đáng tin hơn.",
+          "evidence": "these historians had little more direct evidence of the earliest phases of Rome's history than modern writers have, and in some ways perhaps not as much"
+        },
+        {
+          "id": 29,
+          "stem": "Most Roman historians viewed their ancient capital in an unrealistically positive light.",
+          "key": "NOT GIVEN",
+          "explanation": "Bài chỉ nói các lịch sử đó phản ánh cách người La Mã nhìn thành phố, giá trị và sai lầm của họ; không nói đa số sử gia nhìn Rome quá tích cực hay không thực tế.",
+          "evidence": "tell us a good deal about how the Romans saw their city, their values, and their failings"
+        },
+        {
+          "id": 30,
+          "stem": "The accounts by early Roman historians about the founding of Rome provide a full description of life at that time.",
+          "key": "NO",
+          "explanation": "Tác giả khẳng định ngược lại: những ghi chép đó cho biết rất ít về việc Rome thời kỳ đầu thực sự như thế nào.",
+          "evidence": "they tell us very little indeed about what they claim to inform us about: that is, what earliest Rome was actually like"
+        },
+        {
+          "id": 31,
+          "stem": "It is certain that the city of Rome was in existence long before 63 BCE.",
+          "key": "YES",
+          "explanation": "Câu 'One fact is obvious' cho thấy đây là điều chắc chắn: Rome đã là một thành phố rất cổ vào năm 63 BCE.",
+          "evidence": "One fact is obvious. Rome was already a very old city by 63 BCE"
+        },
+        {
+          "id": 32,
+          "stem": "Some people oppose archaeological excavations in Rome because they can damage the ancient monuments.",
+          "key": "NOT GIVEN",
+          "explanation": "Bài nói việc xây dựng qua nhiều thế kỷ đã phá hủy dấu tích cũ, nhưng không hề nhắc đến việc có người phản đối khai quật vì lý do này.",
+          "evidence": "The foundations dug ... obliterated much of what then lay beneath the surface; the cellars of grand Renaissance houses cut through even more ancient remains"
+        }
+      ]
+    },
+    {
+      "passageId": 2,
+      "groupId": "P3G2",
+      "type": "Multiple Choice",
+      "instruction": "Choose the correct answer.",
+      "items": [
+        {
+          "id": 33,
+          "stem": "According to the writer, why were the archaeological remains found at Fidenae important?",
+          "options": [
+            "A. They shed some light on the way of life of ancient Romans.",
+            "B. They were the first evidence of an ancient Roman settlement in the area.",
+            "C. They overturned common assumptions about the diet of ancient Romans.",
+            "D. They showed how sophisticated domestic Roman architecture could be."
+          ],
+          "key": "A",
+          "explanation": "Mô tả về lò sưởi, chum chứa, thực phẩm và vật nuôi cho thấy những dấu vết sống động về đời sống con người thời đó.",
+          "evidence": "Inside was a central hearth, some large pottery storage jars, and traces of predictable foodstuffs and domestic animals"
+        },
+        {
+          "id": 34,
+          "stem": "What did Rome's marble temples and Renaissance houses have in common?",
+          "options": [
+            "A. They were the most enduring buildings of their respective eras.",
+            "B. They were evidence of Rome's enormous wealth.",
+            "C. They were built on previously unoccupied sites.",
+            "D. Their construction destroyed evidence of earlier buildings."
+          ],
+          "key": "D",
+          "explanation": "Cả móng đền cẩm thạch và hầm nhà thời Phục Hưng đều cắt phá, xóa mất các tàn tích cổ hơn nằm bên dưới.",
+          "evidence": "the vast marble temples of the forum obliterated much of what then lay beneath the surface; the cellars of grand Renaissance houses cut through even more ancient remains"
+        },
+        {
+          "id": 35,
+          "stem": "What does the writer say in the fifth paragraph about the dating of excavated remains?",
+          "options": [
+            "A. Only the age of a proportion of remains can be agreed upon.",
+            "B. Only an approximate sequence of eras can be established.",
+            "C. Serious attempts at dating began only a few decades ago.",
+            "D. More thorough investigations will result in reliable dates."
+          ],
+          "key": "B",
+          "explanation": "Đoạn 5 nói không có niên đại độc lập chắc chắn cho vật liệu khảo cổ thời Rome sơ kỳ; những gì có được chỉ là một rough chronological scheme, tức trình tự gần đúng.",
+          "evidence": "there is no certain independent date ... to produce a rough chronological scheme covering the period from around 1000 to 600 BCE"
+        },
+        {
+          "id": 36,
+          "stem": "In the final paragraph, the writer makes the point that",
+          "options": [
+            "A. traditional archaeological methods of dating have been discredited.",
+            "B. many archaeologists are reluctant to abandon traditional methods of dating.",
+            "C. radiocarbon dating is more accurate than archaeological methods.",
+            "D. the findings of traditional archaeology and radiocarbon dating differ."
+          ],
+          "key": "D",
+          "explanation": "Ví dụ ở Fidenae cho thấy hai phương pháp cho ra mốc thời gian khác nhau: khảo cổ truyền thống là giữa thế kỷ 8 BCE, còn carbon phóng xạ lùi về cuối thế kỷ 9 BCE.",
+          "evidence": "was dated around the middle of the eighth century BCE according to traditional archaeological criteria, but that is pushed back to around the end of the ninth century BCE if we follow radiocarbon analysis"
+        }
+      ]
+    },
+    {
+      "passageId": 2,
+      "groupId": "P3G3",
+      "dropdownOptions": ["A - composed of organic materials which are in use in the 21st century.", "B - referred to in popular legends about the origins of Rome.", "C - constructed on the site of an earlier burial ground.", "D - used to determine the relative dates of various Roman artefacts.", "E - chosen as the area for the greatest number of archaeological excavations.", "F - expected to shed some light on what Rome was originally like."],
+      "type": "Matching Sentence Endings",
+      "instruction": "Complete each sentence with the correct ending, A–F, below.<br><br><strong>A.</strong> composed of organic materials which are in use in the 21<sup>st</sup> century.<br><br><strong>B.</strong> referred to in popular legends about the origins of Rome.<br><br><strong>C.</strong> constructed on the site of an earlier burial ground.<br><br><strong>D.</strong> used to determine the relative dates of various Roman artefacts.<br><br><strong>E.</strong> chosen as the area for the greatest number of archaeological excavations.<br><br><strong>F.</strong> expected to shed some light on what Rome was originally like.",
+      "items": [
+        {
+          "id": 37,
+          "stem": "The Latin language can be",
+          "key": "F",
+          "explanation": "Tác giả nói một cách tiếp cận là tìm manh mối trong tiếng Latin để hiểu những đặc điểm của Rome thời kỳ đầu, tức giúp soi sáng Rome ban đầu ra sao.",
+          "evidence": "seeking out clues in the Latin language ... that might point back to features of earliest Rome"
+        },
+        {
+          "id": 38,
+          "stem": "The Roman Forum was",
+          "key": "C",
+          "explanation": "Bên dưới Forum là phần còn lại của một nghĩa địa cổ, nên có thể hiểu Forum được xây trên khu vực chôn cất trước đó.",
+          "evidence": "Beneath the Forum itself lie the remains of an early cemetery"
+        },
+        {
+          "id": 39,
+          "stem": "The recently discovered building at Fidenae was",
+          "key": "A",
+          "explanation": "Công trình này được làm bằng gỗ và đất nện, và tác giả nói đây vẫn là phương pháp xây dựng còn được dùng đến hiện nay.",
+          "evidence": "made of wood and rammed earth — a construction method still utilised up to the present day"
+        },
+        {
+          "id": 40,
+          "stem": "Ancient Greek pottery is sometimes",
+          "key": "D",
+          "explanation": "Đồ gốm Hy Lạp trên mộ là một trong các dấu hiệu dùng để xây dựng sơ đồ niên đại tương đối cho hiện vật La Mã.",
+          "evidence": "the occasional presence on graves of Greek ceramics ... to produce a rough chronological scheme"
+        }
+      ]
+    }
+  ]
+};
+/* ═══════════════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════════════ */
+let currentPassage = 0;
+let highlights = [];    // { startContainer, startOffset, endContainer, endOffset, markEl }
+let checkedQuestions = {};   // { qId: true }
+
+/* ═══════════════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  // Inject test name into sidebar
+  const tn = document.getElementById('sidebar-test-name');
+  if (tn) tn.textContent = TEACHER_DATA.meta.testName;
+
+  buildQuestionMap();
+  renderPassage(0);
+  renderQuestions(0);
+  buildAllKeysTable();
+  setupSplitter();
+  setupHighlightTool();
+});
+
+/* ═══════════════════════════════════════════════════════════════
+   QUESTION MAP (sidebar)
+═══════════════════════════════════════════════════════════════ */
+function buildQuestionMap() {
+  const grid = document.getElementById('q-map');
+  grid.innerHTML = '';
+  for (let i = 1; i <= TEACHER_DATA.meta.totalQuestions; i++) {
+    const chip = document.createElement('div');
+    chip.className = 'q-chip';
+    chip.textContent = i;
+    chip.id = `qchip-${i}`;
+    chip.onclick = () => scrollToQuestion(i);
+    grid.appendChild(chip);
+  }
+}
+
+function scrollToQuestion(id) {
+  const el = document.getElementById(`q-card-${id}`);
+  if (el) {
+    // Switch passage if needed
+    const qData = findQuestionById(id);
+    if (qData && qData.passageId !== currentPassage) {
+      switchPassage(qData.passageId);
+      setTimeout(() => {
+        const el2 = document.getElementById(`q-card-${id}`);
+        if (el2) el2.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 50);
+    } else {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+}
+
+function findQuestionById(id) {
+  for (const group of TEACHER_DATA.questions) {
+    for (const item of group.items) {
+      if (item.id === id) return { ...item, passageId: group.passageId, dropdownOptions: group.dropdownOptions };
+    }
+  }
+  return null;
+}
+
+function updateChipState(id, state) {
+  const chip = document.getElementById(`qchip-${id}`);
+  if (!chip) return;
+  chip.classList.remove('answered', 'checked');
+  if (state) chip.classList.add(state);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PASSAGE RENDERER
+═══════════════════════════════════════════════════════════════ */
+function renderPassage(passageIdx) {
+  const p = TEACHER_DATA.passages[passageIdx];
+  const container = document.getElementById('passage-content');
+  document.getElementById('passage-badge').textContent = `Passage ${passageIdx + 1}`;
+
+  let html = `
+    <div class="passage-header">
+      <div class="passage-eyebrow">Reading Passage ${passageIdx + 1} · Questions ${p.qRange[0]}–${p.qRange[1]}</div>
+      <div class="passage-title">${p.title}</div>
+      <div class="passage-source">${p.source}</div>
+      <div class="passage-divider"></div>
+    </div>
+    <div class="passage-body" id="passage-body-${passageIdx}">
+  `;
+
+  for (const para of p.paragraphs) {
+    html += `<p><span class="para-label">${para.label}</span>&nbsp;&nbsp;${para.text}</p>`;
+  }
+
+  html += `</div>`;
+  container.innerHTML = html;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   QUESTIONS RENDERER
+═══════════════════════════════════════════════════════════════ */
+function renderQuestions(passageIdx) {
+  const container = document.getElementById('questions-content');
+  const groups = TEACHER_DATA.questions.filter(g => g.passageId === passageIdx);
+
+  if (!groups.length) {
+    container.innerHTML = `<div class="empty-state">
+      <div class="empty-state-icon">📄</div>
+      <div class="empty-state-title">No questions</div>
+      <div class="empty-state-sub">No questions found for this passage.</div>
+    </div>`;
+    return;
+  }
+
+  let html = '';
+  for (const group of groups) {
+    const firstId = group.items[0].id;
+    const lastId = group.items[group.items.length - 1].id;
+
+    html += `<div class="q-group">
+      <div class="q-group-header">
+        <span class="q-group-num">Questions ${firstId}–${lastId}</span>
+        <span class="q-type-badge" onclick="openTipsPanel('${group.type}')">
+          <span class="tip-icon">💡</span>${group.type}
+        </span>
+      </div>
+      <div class="q-group-instruction">${group.instruction}</div>`;
+
+    for (const item of group.items) {
+      const isMCQ = !!item.options;
+      html += `<div class="q-card" id="q-card-${item.id}">
+        <div class="q-card-top">
+          <div class="q-num-badge">${item.id}</div>
+          <div class="q-content">
+            <div class="q-stem">${item.stem}</div>`;
+
+      if (group.dropdownOptions) {
+        html += `<div class="dropdown-answer-wrap">
+          <select class="dropdown-answer" id="dropdown-answer-${item.id}" onchange="selectDropdown(${item.id}, this)">
+            <option value="">Chọn đáp án…</option>`;
+        for (const opt of group.dropdownOptions) {
+          const label = opt.split(' - ')[0];
+          html += `<option value="${label}">${opt}</option>`;
+        }
+        html += `</select></div>`;
+      } else if (isMCQ) {
+        html += `<div class="q-options">`;
+        for (const opt of item.options) {
+          const letter = opt[0];
+          html += `<div class="q-option" onclick="selectOption(${item.id}, '${letter}', this)">
+            <div class="opt-letter">${letter}</div>
+            <span>${opt.substring(3)}</span>
+          </div>`;
+        }
+        html += `</div>`;
+      } else {
+        html += `<div class="teacher-input-wrap">
+          <input class="teacher-input" id="teacher-input-${item.id}" 
+            type="text" placeholder="Nhập đáp án học sinh…"
+            onkeydown="if(event.key==='Enter') checkAnswer(${item.id})">
+        </div>`;
+      }
+
+      html += `
+            <div style="display:flex;gap:6px;">
+              <button class="btn-check" onclick="checkAnswer(${item.id})">Check →</button>
+            </div>
+            <div class="correction-panel" id="correction-${item.id}">
+              <div class="correct-row key-row">
+                <span class="cr-icon">✅</span>
+                <span class="cr-content"><span class="cr-label">Key:</span> <strong>${item.key}</strong></span>
+              </div>
+              <div class="correct-row explain-row">
+                <span class="cr-icon">💡</span>
+                <span class="cr-content"><span class="cr-label">Giải thích:</span> ${item.explanation}</span>
+              </div>
+              <div class="correct-row evidence-row">
+                <div class="evidence-row-inner">
+                  <div class="evidence-top">
+                    <span class="cr-icon">🔍</span>
+                    <span class="cr-content"><span class="cr-label">Evidence:</span> "…${highlightEvidence(item.evidence, item.key)}…"</span>
+                  </div>
+                  <button class="btn-view-evidence" onclick="viewEvidenceInPassage(this)" data-evidence="${item.evidence.replace(/"/g,'&quot;')}">
+                    📍 Xem trong bài
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+
+  container.innerHTML = html;
+
+  // Restore checked states
+  for (const [id, state] of Object.entries(checkedQuestions)) {
+    if (state) {
+      const panel = document.getElementById(`correction-${id}`);
+      if (panel) panel.classList.add('open');
+    }
+  }
+}
+
+function highlightEvidence(evidence, key) {
+  if (!evidence) return '';
+  const keywords = key.split(/[\s,\/]+/).filter(w => w.length > 2);
+  let result = evidence;
+  for (const kw of keywords) {
+    const re = new RegExp(`(${kw})`, 'gi');
+    result = result.replace(re, `<span class="evidence-keyword">$1</span>`);
+  }
+  return result;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   VIEW EVIDENCE IN PASSAGE
+   Finds the evidence phrase inside the passage pane, scrolls to it,
+   wraps it in a temporary flash span, then removes it after 3s.
+═══════════════════════════════════════════════════════════════ */
+let _activeEvidenceBtn = null;
+let _activeFlashSpans = [];
+
+function viewEvidenceInPassage(btn) {
+  const evidenceText = btn.dataset.evidence;
+  if (!evidenceText) return;
+
+  // Toggle off if same button clicked again
+  if (_activeEvidenceBtn === btn) {
+    clearEvidenceFlash();
+    return;
+  }
+
+  // Clear any previous flash
+  clearEvidenceFlash();
+
+  _activeEvidenceBtn = btn;
+  btn.classList.add('active');
+  btn.textContent = '✕ Đang xem…';
+
+  const passagePane = document.getElementById('passage-pane');
+
+  // Build a clean search string (collapse whitespace)
+  const searchStr = evidenceText.replace(/\s+/g, ' ').trim();
+
+  // Use TreeWalker to find the text node(s) containing the phrase
+  const result = findTextInPane(passagePane, searchStr);
+
+  if (!result) {
+    btn.textContent = '⚠ Không tìm thấy';
+    btn.classList.remove('active');
+    setTimeout(() => { btn.textContent = '📍 Xem trong bài'; }, 2000);
+    _activeEvidenceBtn = null;
+    return;
+  }
+
+  // Wrap the matched range in flash spans (may span nodes)
+  const flashSpans = wrapRangeWithFlash(result);
+  _activeFlashSpans = flashSpans;
+
+  // Scroll the first span into view in the passage pane
+  if (flashSpans.length > 0) {
+    flashSpans[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  // Auto-clear after 3.5s
+  setTimeout(() => {
+    if (_activeEvidenceBtn === btn) clearEvidenceFlash();
+  }, 3500);
+}
+
+function clearEvidenceFlash() {
+  _activeFlashSpans.forEach(span => {
+    const parent = span.parentNode;
+    if (!parent) return;
+    while (span.firstChild) parent.insertBefore(span.firstChild, span);
+    parent.removeChild(span);
+    try { parent.normalize(); } catch(e) {}
+  });
+  _activeFlashSpans = [];
+
+  if (_activeEvidenceBtn) {
+    _activeEvidenceBtn.classList.remove('active');
+    _activeEvidenceBtn.textContent = '📍 Xem trong bài';
+    _activeEvidenceBtn = null;
+  }
+}
+
+/**
+ * Find `searchStr` across text nodes inside `container`.
+ * Returns a Range covering the match, or null.
+ */
+function findTextInPane(container, searchStr) {
+  // Concatenate all text node content with bookmarks to map back positions
+  const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
+  const nodes = [];
+  let node;
+  while ((node = walker.nextNode())) nodes.push(node);
+
+  // Build a single string from all text, track node boundaries
+  let fullText = '';
+  const nodeMap = []; // { node, start, end }
+  for (const n of nodes) {
+    const start = fullText.length;
+    fullText += n.textContent;
+    nodeMap.push({ node: n, start, end: fullText.length });
+  }
+
+  // Normalise whitespace in fullText for matching (but keep original nodes)
+  // We search on a whitespace-collapsed shadow, mapping indices back
+  const shadowText = fullText.replace(/\s+/g, ' ');
+  const searchNorm = searchStr.replace(/\s+/g, ' ');
+
+  // Build index map: shadowText[i] → fullText index
+  const shadowToFull = [];
+  let fi = 0;
+  let prevWasSpace = false;
+  for (let si = 0; si < fullText.length; si++) {
+    const ch = fullText[si];
+    const isSpace = /\s/.test(ch);
+    if (isSpace) {
+      if (!prevWasSpace) {
+        shadowToFull.push(si);
+        prevWasSpace = true;
+      }
+      // collapsed — don't push
+    } else {
+      shadowToFull.push(si);
+      prevWasSpace = false;
+    }
+  }
+
+  const matchIdx = shadowText.indexOf(searchNorm);
+  if (matchIdx < 0) return null;
+
+  const fullStart = shadowToFull[matchIdx] ?? matchIdx;
+  const fullEnd   = (shadowToFull[matchIdx + searchNorm.length - 1] ?? (matchIdx + searchNorm.length - 1)) + 1;
+
+  // Map fullText positions back to DOM nodes
+  function nodeAtPos(pos) {
+    for (const nm of nodeMap) {
+      if (pos >= nm.start && pos < nm.end) {
+        return { node: nm.node, offset: pos - nm.start };
+      }
+    }
+    // edge case: end of last node
+    const last = nodeMap[nodeMap.length - 1];
+    return { node: last.node, offset: last.node.textContent.length };
+  }
+
+  const startInfo = nodeAtPos(fullStart);
+  const endInfo   = nodeAtPos(fullEnd);
+
+  const range = document.createRange();
+  range.setStart(startInfo.node, startInfo.offset);
+  range.setEnd(endInfo.node, endInfo.offset);
+  return range;
+}
+
+/**
+ * Wrap a Range (possibly multi-node) with <span class="evidence-flash"> elements.
+ * Returns array of spans created.
+ */
+function wrapRangeWithFlash(range) {
+  const passagePane = document.getElementById('passage-pane');
+  const walker = document.createTreeWalker(
+    range.commonAncestorContainer.nodeType === Node.TEXT_NODE
+      ? range.commonAncestorContainer.parentNode
+      : range.commonAncestorContainer,
+    NodeFilter.SHOW_TEXT,
+    null
+  );
+
+  const nodes = [];
+  let node;
+  while ((node = walker.nextNode())) {
+    if (!passagePane.contains(node)) continue;
+    if (!range.intersectsNode(node)) continue;
+    nodes.push(node);
+  }
+
+  const spans = [];
+  nodes.forEach(textNode => {
+    let start = 0;
+    let end = textNode.length;
+    if (textNode === range.startContainer) start = range.startOffset;
+    if (textNode === range.endContainer)   end   = range.endOffset;
+    if (start >= end) return;
+
+    const before = textNode.splitText(start);
+    before.splitText(end - start);
+
+    const span = document.createElement('span');
+    span.className = 'evidence-flash';
+    before.parentNode.insertBefore(span, before);
+    span.appendChild(before);
+    spans.push(span);
+  });
+
+  return spans;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PASSAGE SWITCHING
+═══════════════════════════════════════════════════════════════ */
+function switchPassage(idx) {
+  currentPassage = idx;
+
+  // Update tabs
+  document.querySelectorAll('.passage-tab').forEach((t, i) => {
+    t.classList.toggle('active', i === idx);
+  });
+
+  renderPassage(idx);
+  renderQuestions(idx);
+
+  // Scroll both panes to top
+  document.getElementById('passage-pane').scrollTop = 0;
+  document.getElementById('questions-pane').scrollTop = 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MCQ SELECTION
+═══════════════════════════════════════════════════════════════ */
+function selectDropdown(qId, select) {
+  if (select.value) updateChipState(qId, 'answered');
+}
+
+function selectOption(qId, letter, el) {
+  const card = document.getElementById(`q-card-${qId}`);
+  card.querySelectorAll('.q-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  el.dataset.selected = letter;
+  updateChipState(qId, 'answered');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CHECK ANSWER
+═══════════════════════════════════════════════════════════════ */
+function checkAnswer(qId) {
+  const panel = document.getElementById(`correction-${qId}`);
+  if (!panel) return;
+
+  panel.classList.add('open');
+  checkedQuestions[qId] = true;
+  updateChipState(qId, 'checked');
+
+  // Determine correctness for report
+  const qData = findQuestionById(qId);
+  if (qData) {
+    let studentAnswer = '';
+    let isCorrect = false;
+
+    if (qData.dropdownOptions) {
+      const select = document.getElementById(`dropdown-answer-${qId}`);
+      studentAnswer = select ? select.value : '';
+      isCorrect = studentAnswer.toUpperCase() === qData.key.toUpperCase();
+    } else if (qData.options) {
+      // MCQ — find selected option
+      const card = document.getElementById(`q-card-${qId}`);
+      const selected = card ? card.querySelector('.q-option.selected') : null;
+      studentAnswer = selected ? selected.dataset.selected : '';
+      isCorrect = studentAnswer.toUpperCase() === qData.key.toUpperCase();
+    } else {
+      // Text input
+      const input = document.getElementById(`teacher-input-${qId}`);
+      studentAnswer = input ? input.value.trim() : '';
+      // Flexible match: lowercase, trim
+      const norm = s => s.toLowerCase().replace(/[^a-z0-9\s]/g,'').trim();
+      isCorrect = norm(studentAnswer) === norm(qData.key) ||
+        (qData.key.includes('/') && qData.key.split('/').some(k => norm(k) === norm(studentAnswer)));
+    }
+
+    registerStudentAnswer(qId, studentAnswer, isCorrect);
+  }
+
+  setTimeout(() => {
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 50);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ALL KEYS TABLE
+═══════════════════════════════════════════════════════════════ */
+function buildAllKeysTable() {
+  const table = document.getElementById('key-table-body');
+  let html = '';
+  for (const group of TEACHER_DATA.questions) {
+    for (const item of group.items) {
+      html += `<tr>
+        <td class="kt-num">${item.id}</td>
+        <td class="kt-key">${item.key}</td>
+        <td class="kt-type">${group.type.split(' ').slice(0,2).join(' ')}</td>
+      </tr>`;
+    }
+  }
+  table.innerHTML = html;
+}
+
+function toggleAllKeys(show) {
+  document.getElementById('all-keys-panel').classList.toggle('open', show);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HIGHLIGHT TOOL — robust multi-node, cursor-anchored, click-to-remove
+═══════════════════════════════════════════════════════════════ */
+let _hlMouseX = 0;
+let _hlMouseY = 0;
+let _pendingRange = null;
+
+function setupHighlightTool() {
+  const toolbar = document.getElementById('hl-toolbar');
+  const passagePane = document.getElementById('passage-pane');
+
+  // Track mouse position at all times for accurate toolbar placement
+  document.addEventListener('mousemove', (e) => {
+    _hlMouseX = e.clientX;
+    _hlMouseY = e.clientY;
+  });
+
+  // Click on an existing highlight → remove it
+  passagePane.addEventListener('click', (e) => {
+    const mark = e.target.closest('mark.hl-yellow');
+    if (mark) {
+      removeHighlight(mark);
+      e.stopPropagation();
+      return;
+    }
+  });
+
+  // After mouseup: check if there's a real selection inside the passage
+  document.addEventListener('mouseup', (e) => {
+    // Ignore clicks inside the toolbar itself
+    if (toolbar.contains(e.target)) return;
+
+    // Small delay so selection is settled
+    setTimeout(() => {
+      const sel = window.getSelection();
+
+      if (!sel || sel.isCollapsed || sel.toString().trim() === '') {
+        hideToolbar();
+        return;
+      }
+
+      // Verify selection is inside the passage pane
+      const range = sel.getRangeAt(0);
+      if (!passagePane.contains(range.commonAncestorContainer)) {
+        hideToolbar();
+        return;
+      }
+
+      // Store the range for later use when button is clicked
+      _pendingRange = range.cloneRange();
+
+      // Position toolbar above where the mouse is
+      showToolbarAt(_hlMouseX, _hlMouseY - 52);
+    }, 10);
+  });
+
+  // Hide toolbar on mousedown outside
+  document.addEventListener('mousedown', (e) => {
+    if (!toolbar.contains(e.target)) {
+      hideToolbar();
+    }
+  });
+
+  // Hide on scroll (re-anchoring is complex; just hide)
+  document.getElementById('passage-pane').addEventListener('scroll', () => {
+    hideToolbar();
+  });
+}
+
+function showToolbarAt(x, y) {
+  const toolbar = document.getElementById('hl-toolbar');
+  // Clamp so toolbar doesn't go off-screen
+  const tw = 130; // approx toolbar width
+  const clampedX = Math.min(Math.max(x, tw / 2 + 8), window.innerWidth - tw / 2 - 8);
+  const clampedY = Math.max(y, 8);
+  toolbar.style.left = `${clampedX}px`;
+  toolbar.style.top = `${clampedY}px`;
+  toolbar.classList.add('visible');
+}
+
+function hideToolbar() {
+  document.getElementById('hl-toolbar').classList.remove('visible');
+}
+
+function applyHighlight() {
+  const sel = window.getSelection();
+  const range = (_pendingRange && !_pendingRange.collapsed)
+    ? _pendingRange
+    : (sel && !sel.isCollapsed ? sel.getRangeAt(0) : null);
+
+  if (!range) { hideToolbar(); return; }
+
+  // Use TreeWalker to split across text nodes safely — no broken DOM
+  highlightRange(range);
+
+  // Clear selection
+  if (sel) sel.removeAllRanges();
+  _pendingRange = null;
+  hideToolbar();
+}
+
+/**
+ * Highlight a Range that may span multiple text nodes / block elements.
+ * Strategy: collect all text nodes within the range, wrap each one
+ * individually in a <mark>. This avoids the surroundContents() constraint
+ * that the range must not partially select an element, and keeps
+ * inline flow intact so text never breaks unexpectedly.
+ */
+function highlightRange(range) {
+  const passagePane = document.getElementById('passage-pane');
+
+  // Collect all text nodes touched by the range
+  const walker = document.createTreeWalker(
+    range.commonAncestorContainer.nodeType === Node.TEXT_NODE
+      ? range.commonAncestorContainer.parentNode
+      : range.commonAncestorContainer,
+    NodeFilter.SHOW_TEXT,
+    null
+  );
+
+  const nodes = [];
+  let node;
+  while ((node = walker.nextNode())) {
+    // Only include nodes inside the passage pane
+    if (!passagePane.contains(node)) continue;
+    if (!range.intersectsNode(node)) continue;
+    nodes.push(node);
+  }
+
+  nodes.forEach((textNode) => {
+    // Determine which portion of this text node is selected
+    let start = 0;
+    let end = textNode.length;
+
+    if (textNode === range.startContainer) start = range.startOffset;
+    if (textNode === range.endContainer) end = range.endOffset;
+
+    if (start >= end) return; // nothing to highlight here
+
+    // Split and wrap only the selected slice
+    // splitText returns the tail; we need to be careful about order
+    const before = textNode.splitText(start);       // before = [start..end]
+    const after  = before.splitText(end - start);   // after = [end..]  (unused but needed)
+
+    const mark = document.createElement('mark');
+    mark.className = 'hl-yellow';
+    before.parentNode.insertBefore(mark, before);
+    mark.appendChild(before);
+    highlights.push(mark);
+  });
+
+  // Normalize to clean up any adjacent text nodes we created
+  // but only where it's safe (not inside inputs)
+  try {
+    const ancestor = range.commonAncestorContainer.nodeType === Node.TEXT_NODE
+      ? range.commonAncestorContainer.parentNode
+      : range.commonAncestorContainer;
+    ancestor.normalize && ancestor.normalize();
+  } catch(e) { /* ignore */ }
+}
+
+function removeHighlight(mark) {
+  // Unwrap the mark: move all children before the mark, then remove mark
+  const parent = mark.parentNode;
+  if (!parent) return;
+  while (mark.firstChild) {
+    parent.insertBefore(mark.firstChild, mark);
+  }
+  parent.removeChild(mark);
+  parent.normalize();
+  // Remove from highlights array
+  const idx = highlights.indexOf(mark);
+  if (idx > -1) highlights.splice(idx, 1);
+}
+
+function clearAllHighlights() {
+  // Work on a copy since removeHighlight mutates the array
+  [...highlights].forEach(mark => removeHighlight(mark));
+  highlights = [];
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   RESIZABLE SPLITTER
+═══════════════════════════════════════════════════════════════ */
+function setupSplitter() {
+  const splitter = document.getElementById('splitter');
+  const passagePane = document.getElementById('passage-pane');
+  const splitContainer = document.getElementById('split-container');
+
+  let isDragging = false;
+  let startX = 0;
+  let startWidth = 0;
+
+  splitter.addEventListener('mousedown', (e) => {
+    isDragging = true;
+    startX = e.clientX;
+    startWidth = passagePane.offsetWidth;
+    splitter.classList.add('dragging');
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+    e.preventDefault();
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - startX;
+    const containerW = splitContainer.offsetWidth;
+    const newW = Math.min(Math.max(startWidth + dx, 280), containerW - 280);
+    passagePane.style.width = newW + 'px';
+  });
+
+  document.addEventListener('mouseup', () => {
+    if (!isDragging) return;
+    isDragging = false;
+    splitter.classList.remove('dragging');
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TIPS DATA — Hướng dẫn chi tiết cho từng dạng bài IELTS Reading
+═══════════════════════════════════════════════════════════════ */
+const TIPS_DATA = {
+  "TRUE/FALSE/NOT GIVEN": {
+    overview: "Dạng bài yêu cầu học sinh xác định thông tin trong bài có khớp với câu phát biểu không. Đây là dạng nhiều học sinh nhầm lẫn nhất vì ranh giới giữa FALSE và NOT GIVEN rất mỏng.",
+    steps: [
+      { title: "Đọc câu hỏi trước", text: "Đọc kỹ câu phát biểu, <strong>gạch chân keyword</strong> (danh từ, tính từ, số liệu). Đây là từ cần tìm trong bài." },
+      { title: "Locate — không đọc toàn bài", text: "Dùng keyword để <strong>xác định đoạn văn</strong> có chứa thông tin liên quan. Chỉ đọc kỹ đoạn đó." },
+      { title: "So sánh từng chi tiết", text: "<strong>TRUE</strong>: bài đọc xác nhận rõ ràng. <strong>FALSE</strong>: bài đọc nói điều ngược lại. <strong>NOT GIVEN</strong>: bài không đề cập, hoặc không đủ thông tin để xác nhận/phủ nhận." },
+      { title: "Không suy luận", text: "Với NOT GIVEN, học sinh hay tự suy luận từ kiến thức bên ngoài. <strong>Chỉ dùng thông tin trong bài</strong>, không dùng kiến thức thực tế." }
+    ],
+    traps: [
+      "Nhầm FALSE với NOT GIVEN: bài đọc im lặng về chủ đề ≠ bài đọc phủ nhận.",
+      "Dừng lại ở từ quen thuộc — paraphrase thường thay đổi từ nhưng giữ nguyên nghĩa.",
+      "Qualifier bẫy: 'all', 'always', 'never', 'only' — một qualifier sai là cả câu FALSE."
+    ],
+    bandTips: [
+      "Band 6→7: Luyện phân biệt FALSE vs NOT GIVEN bằng cách hỏi: 'Bài có nói điều GÌ mâu thuẫn không?' Nếu có → FALSE. Nếu chỉ không đề cập → NOT GIVEN.",
+      "Band 7→8: Chú ý scope — câu hỏi nói 'tất cả' nhưng bài chỉ nói 'một số' = FALSE ngay.",
+      "Band 8+: Đọc qualifier và hedging language ('may', 'might', 'some') — đây thường là bẫy NOT GIVEN."
+    ]
+  },
+  "Multiple Choice": {
+    overview: "Dạng bài yêu cầu chọn 1 trong 4 đáp án (A/B/C/D). Các câu hỏi thường theo thứ tự xuất hiện trong bài, giúp locate dễ hơn.",
+    steps: [
+      { title: "Đọc câu hỏi — bỏ qua options", text: "Đọc phần stem (câu hỏi) trước, <strong>không đọc A/B/C/D</strong>. Gạch chân keyword để locate trong bài." },
+      { title: "Locate và đọc kỹ đoạn đó", text: "Tìm đoạn văn chứa thông tin, đọc toàn bộ đoạn đó. <strong>Đừng chọn đáp án chỉ vì thấy từ quen</strong>." },
+      { title: "Loại trừ", text: "So sánh từng option với bài. <strong>Loại những cái sai rõ ràng trước</strong>, rồi chọn cái còn lại khớp nhất." },
+      { title: "Kiểm tra lại", text: "Đáp án đúng thường là paraphrase của bài, không phải copy nguyên văn. Nếu một option dùng từ y chang bài → <strong>thường là bẫy</strong>." }
+    ],
+    traps: [
+      "Distractor dùng từ trong bài nhưng sai nghĩa (true words, wrong meaning).",
+      "Option nghe 'hợp lý' theo kiến thức thực tế nhưng bài không nói.",
+      "Chọn theo cảm tính vì câu đó 'đúng về mặt chung' — phải bám vào bài."
+    ],
+    bandTips: [
+      "Band 6→7: Luôn quay lại bài đọc để verify, đừng chọn từ trí nhớ.",
+      "Band 7→8: Chú ý hedging trong options — 'may contribute' vs 'is the main cause' là hai đáp án rất khác nhau.",
+      "Band 8+: Đọc tất cả 4 options trước khi chọn, kể cả khi đã thấy đáp án đúng. Đề IELTS hay có 'better answer'."
+    ]
+  },
+  "Short Answer Questions": {
+    overview: "Dạng bài yêu cầu trả lời câu hỏi bằng từ trích thẳng từ bài đọc, thường giới hạn 2-3 từ. Học sinh PHẢI dùng từ trong bài, không được paraphrase.",
+    steps: [
+      { title: "Đọc giới hạn từ cẩn thận", text: "<strong>NO MORE THAN TWO/THREE WORDS</strong> — đếm từ kỹ. 'a' và 'the' cũng tính là 1 từ." },
+      { title: "Xác định loại thông tin cần tìm", text: "Câu hỏi bắt đầu bằng gì? <strong>What = danh từ/khái niệm. How many = số. When = thời gian. Where = địa điểm</strong>." },
+      { title: "Scan bài theo từ khoá câu hỏi", text: "Locate vùng bài có chứa thông tin. Đọc kỹ 1-2 câu xung quanh keyword." },
+      { title: "Chép đúng từ bài", text: "<strong>Copy chính xác từ bài</strong>, kể cả viết hoa. Không được đổi dạng từ (sang/không sang số nhiều, v.v.)." }
+    ],
+    traps: [
+      "Vượt giới hạn từ — 'recirculated irrigation systems' là 3 từ, đúng giới hạn. Thêm 'the' vào trước = 4 từ, sai.",
+      "Paraphrase thay vì copy — dạng này BẮT BUỘC dùng từ trong bài.",
+      "Lấy sai phần: câu hỏi hỏi về tác động nhưng học sinh chép nguyên nhân."
+    ],
+    bandTips: [
+      "Band 6→7: Luyện scan — nhìn vào câu hỏi, khoanh keyword, chỉ đọc đoạn chứa keyword đó.",
+      "Band 7→8: Để ý số ít/số nhiều, verb tense trong câu hỏi để đoán loại đáp án.",
+      "Band 8+: Khi answer không rõ, đọc rộng hơn 1 đoạn trước/sau vùng locate ban đầu."
+    ]
+  },
+  "Matching Headings": {
+    overview: "Dạng bài yêu cầu ghép tiêu đề phù hợp với từng đoạn văn. Cần nắm ý chính của cả đoạn, không chỉ một câu.",
+    steps: [
+      { title: "Đọc tất cả headings trước", text: "Đọc và hiểu hết list headings. <strong>Đánh dấu keyword</strong> trong từng heading." },
+      { title: "Đọc topic sentence của mỗi đoạn", text: "Câu đầu thường là topic sentence. Đọc câu đầu + câu cuối của đoạn để nắm ý chính." },
+      { title: "Ghép ý chính — không chi tiết", text: "Heading phản ánh <strong>ý chính của cả đoạn</strong>, không phải một chi tiết nhỏ. Loại heading chỉ đề cập một phần." },
+      { title: "Dùng phương pháp loại trừ", text: "Bắt đầu từ đoạn văn dễ xác định nhất. Loại heading đã dùng khỏi danh sách." }
+    ],
+    traps: [
+      "Chọn heading chứa từ xuất hiện trong đoạn nhưng không phải ý chính.",
+      "Nhầm chi tiết ví dụ với luận điểm chính — ví dụ minh họa không nên là heading.",
+      "Headings số lẻ: có nhiều headings hơn đoạn văn — không nhất thiết dùng hết."
+    ],
+    bandTips: [
+      "Band 6→7: Sau khi chọn heading, kiểm tra lại: 'Heading này có bao quát cả đoạn không, hay chỉ 1-2 câu?'",
+      "Band 7→8: Phân biệt paragraph về 'vấn đề' vs 'giải pháp' vs 'phê bình' — heading thường dùng từ chỉ chức năng này.",
+      "Band 8+: Để ý shift trong đoạn — đoạn có thể bắt đầu bằng ý A nhưng kết thúc bằng ý B; heading phản ánh ý B (kết luận của đoạn)."
+    ]
+  },
+  "Matching Information": {
+    overview: "Dạng bài yêu cầu xác định đoạn văn (A, B, C...) chứa thông tin được mô tả. Khác Matching Headings, đây tìm thông tin cụ thể chứ không phải ý chính.",
+    steps: [
+      { title: "Đọc câu hỏi — xác định loại thông tin", text: "Mỗi câu mô tả một <strong>loại thông tin cụ thể</strong>: số liệu, ví dụ, nguyên nhân, kết quả, trích dẫn, v.v." },
+      { title: "Scan toàn bài — không đọc tuần tự", text: "<strong>Scan nhanh</strong> từng đoạn để tìm đoạn có chứa loại thông tin đó. Dùng keyword từ câu hỏi." },
+      { title: "Verify bằng cách đọc kỹ đoạn đó", text: "Khi đã locate đoạn, đọc kỹ để xác nhận thông tin khớp với câu hỏi." },
+      { title: "Chú ý: đoạn có thể dùng lại", text: "Một đoạn văn có thể là đáp án của nhiều câu hỏi khác nhau." }
+    ],
+    traps: [
+      "Locate nhầm đoạn vì keyword giống nhau nhưng thông tin khác.",
+      "Bỏ qua đoạn đầu/cuối — học sinh hay chỉ scan phần giữa.",
+      "Đọc quá chậm từng đoạn — dạng này cần scan nhanh rồi mới đọc kỹ."
+    ],
+    bandTips: [
+      "Band 6→7: Đánh số từng đoạn trước, ghi tóm tắt 3-4 từ bên cạnh mỗi đoạn khi đọc lần đầu.",
+      "Band 7→8: Nhận biết 'loại thông tin' trong câu hỏi — 'a reason why', 'an example of', 'a comparison between' để scan mục tiêu hơn.",
+      "Band 8+: Làm câu khó nhất trước — câu nào mô tả thông tin rất cụ thể (số liệu, tên riêng) thì locate nhanh nhất."
+    ]
+  },
+  "Summary Completion": {
+    overview: "Dạng bài cho một đoạn tóm tắt có chỗ trống, học sinh điền từ lấy từ bài đọc hoặc từ danh sách cho sẵn. Thường xuất hiện theo thứ tự bài đọc.",
+    steps: [
+      { title: "Đọc toàn bộ summary trước", text: "Đọc để hiểu chủ đề và <strong>đoán loại từ cần điền</strong> (danh từ, tính từ, động từ, số)." },
+      { title: "Locate trong bài", text: "Summary thường theo thứ tự bài đọc. Xác định đoạn bài tương ứng với phần summary đang xét." },
+      { title: "Điền từ bài — đúng dạng từ", text: "Nếu đề yêu cầu 'words from the passage' — <strong>copy nguyên văn</strong>. Kiểm tra số ít/nhiều, thì động từ." },
+      { title: "Đọc lại summary sau khi điền", text: "Đọc lại toàn bộ summary để kiểm tra <strong>ngữ nghĩa và ngữ pháp</strong> tổng thể có thông không." }
+    ],
+    traps: [
+      "Điền từ nghe 'đúng về nghĩa' nhưng không có trong bài.",
+      "Vượt giới hạn số từ — luôn đếm lại.",
+      "Điền paraphrase thay vì từ gốc — dạng 'words from the passage' không chấp nhận điều này."
+    ],
+    bandTips: [
+      "Band 6→7: Sau khi locate đoạn, đọc 2-3 câu trước và sau keyword để hiểu ngữ cảnh đầy đủ.",
+      "Band 7→8: Dùng gợi ý ngữ pháp — chỗ trống sau 'the' cần danh từ; sau 'is' cần tính từ/danh từ.",
+      "Band 8+: Xem summary như một mini-test về paraphrase — hiểu cách bài tóm tắt ý của passage để đoán đúng từ cần điền."
+    ]
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   TIPS PANEL
+═══════════════════════════════════════════════════════════════ */
+function openTipsPanel(qType) {
+  const panel = document.getElementById('tips-panel');
+  const title = document.getElementById('tips-panel-title');
+  const body  = document.getElementById('tips-panel-body');
+
+  // Find matching tips — try exact match, then partial
+  let data = TIPS_DATA[qType];
+  if (!data) {
+    const key = Object.keys(TIPS_DATA).find(k => qType.toLowerCase().includes(k.toLowerCase().split(' ')[0]));
+    data = key ? TIPS_DATA[key] : null;
+  }
+
+  if (!data) {
+    body.innerHTML = `<div style="color:var(--ink-muted);padding:20px;font-size:13px;">Chưa có tips cho dạng bài này.</div>`;
+  } else {
+    title.textContent = qType;
+
+    const stepsHtml = data.steps.map((s, i) => `
+      <div class="tips-item">
+        <div class="tips-item-num">${i + 1}</div>
+        <div class="tips-item-text"><strong>${s.title}:</strong> ${s.text}</div>
+      </div>`).join('');
+
+    const trapsHtml = data.traps.map(t => `
+      <div class="tips-trap">
+        <span class="tips-trap-icon">⚠️</span>
+        <span>${t}</span>
+      </div>`).join('');
+
+    const bandHtml = data.bandTips.map(b => `
+      <div class="tips-band">
+        <span class="tips-band-icon">🚀</span>
+        <span>${b}</span>
+      </div>`).join('');
+
+    body.innerHTML = `
+      <div class="tips-overview">${data.overview}</div>
+
+      <div class="tips-section">
+        <div class="tips-section-title">📋 Quy trình làm bài</div>
+        ${stepsHtml}
+      </div>
+
+      <div class="tips-section">
+        <div class="tips-section-title">⚠️ Bẫy thường gặp</div>
+        ${trapsHtml}
+      </div>
+
+      <div class="tips-section">
+        <div class="tips-section-title">🚀 Tips tăng Band</div>
+        ${bandHtml}
+      </div>`;
+  }
+
+  panel.classList.add('open');
+}
+
+function closeTipsPanel() {
+  document.getElementById('tips-panel').classList.remove('open');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SIDEBAR NAV SWITCH (Câu hỏi ↔ Báo cáo)
+═══════════════════════════════════════════════════════════════ */
+function switchSidebarView(view) {
+  const isQ = view === 'questions';
+  const qView = document.getElementById('sidebar-view-questions');
+  const rView = document.getElementById('sidebar-view-report');
+  qView.classList.toggle('hidden', !isQ);
+  rView.classList.toggle('visible', !isQ);
+  document.getElementById('snav-questions').classList.toggle('active', isQ);
+  document.getElementById('snav-report').classList.toggle('active', !isQ);
+  if (!isQ) buildReport();
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   REPORT BUILDER
+═══════════════════════════════════════════════════════════════ */
+// Track student answers: { qId: { studentAnswer, isCorrect } }
+const studentAnswers = {};
+
+// Call after each checkAnswer to register
+function registerStudentAnswer(qId, studentAnswer, isCorrect) {
+  studentAnswers[qId] = { studentAnswer, isCorrect };
+}
+
+function buildReport() {
+  const hint    = document.getElementById('report-hint');
+  const content = document.getElementById('report-content');
+  const totalChecked = Object.keys(studentAnswers).length;
+
+  if (totalChecked === 0) {
+    hint.style.display = 'flex';
+    content.classList.remove('visible');
+    return;
+  }
+
+  hint.style.display = 'none';
+  content.classList.add('visible');
+
+  // Group results by question type
+  const byType = {}; // { typeName: { total, wrong, items: [{id, isCorrect}] } }
+
+  for (const group of TEACHER_DATA.questions) {
+    const type = group.type;
+    if (!byType[type]) byType[type] = { total: 0, wrong: 0, items: [] };
+    for (const item of group.items) {
+      if (studentAnswers[item.id] !== undefined) {
+        byType[type].total++;
+        const correct = studentAnswers[item.id].isCorrect;
+        if (!correct) byType[type].wrong++;
+        byType[type].items.push({ id: item.id, isCorrect: correct });
+      }
+    }
+  }
+
+  // Build weakness list
+  const weakTypes = Object.entries(byType)
+    .filter(([, v]) => v.total > 0 && v.wrong > 0)
+    .sort((a, b) => (b[1].wrong / b[1].total) - (a[1].wrong / a[1].total));
+
+  let html = '';
+
+  // Summary per type
+  for (const [type, data] of Object.entries(byType)) {
+    if (data.total === 0) continue;
+    const correct = data.total - data.wrong;
+    const pct = Math.round((correct / data.total) * 100);
+    const scoreClass = pct >= 80 ? 'good' : pct >= 50 ? 'mid' : 'bad';
+    const shortType = type.split(' ').slice(0, 3).join(' ');
+
+    const qRows = data.items.map(item => {
+      const icon = item.isCorrect ? '✅' : '❌';
+      const diag = item.isCorrect ? '' : getDiagnosis(item.id);
+      return `<div class="report-q-row">
+        <span class="rq-num">${item.id}</span>
+        <span class="rq-status">${icon}</span>
+        <span class="rq-diag">${diag}</span>
+      </div>`;
+    }).join('');
+
+    html += `<div class="report-group-card">
+      <div class="report-group-head">
+        <span class="report-group-name">${shortType}</span>
+        <span class="report-group-score ${scoreClass}">${correct}/${data.total} · ${pct}%</span>
+      </div>
+      <div class="report-q-list">${qRows}</div>
+    </div>`;
+  }
+
+  // Focus areas for student
+  if (weakTypes.length > 0) {
+    const focusItems = weakTypes.slice(0, 3).map(([type, data]) => {
+      const pct = Math.round(((data.total - data.wrong) / data.total) * 100);
+      const shortT = type.split(' ').slice(0,3).join(' ');
+      return `<div class="report-focus-item">
+        <div class="report-focus-dot"></div>
+        <div><strong>${shortT}</strong>: ${pct}% chính xác — cần ôn lại quy trình và bẫy thường gặp</div>
+      </div>`;
+    }).join('');
+
+    html += `<div class="report-summary-box">
+      <div class="report-summary-title">🎯 Học sinh cần tập trung</div>
+      ${focusItems}
+    </div>`;
+  } else if (totalChecked > 0) {
+    html += `<div class="report-summary-box">
+      <div class="report-summary-title">🎉 Kết quả tốt!</div>
+      <div class="report-focus-item"><div class="report-focus-dot"></div><div>Học sinh làm tốt tất cả dạng bài đã check.</div></div>
+    </div>`;
+  }
+
+  content.innerHTML = html;
+}
+
+function getDiagnosis(qId) {
+  // Find which question type this belongs to
+  for (const group of TEACHER_DATA.questions) {
+    for (const item of group.items) {
+      if (item.id === qId) {
+        const type = group.type;
+        if (type.includes('TRUE') || type.includes('FALSE')) return 'Nhầm FALSE/NOT GIVEN';
+        if (type.includes('Multiple')) return 'Chọn distractor';
+        if (type.includes('Short')) return 'Sai từ / vượt giới hạn';
+        if (type.includes('Heading')) return 'Nhầm ý chính';
+        if (type.includes('Matching')) return 'Locate sai đoạn';
+        if (type.includes('Summary')) return 'Sai từ / paraphrase';
+        return 'Cần xem lại';
+      }
+    }
+  }
+  return '';
+}
+</script>
+</body>
+</html>
